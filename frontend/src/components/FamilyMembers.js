@@ -492,7 +492,8 @@ const FamilyMembers = () => {
         )}
       </div>
     </div>
-  );
+    );
+  };
 
   return (
     <div className="fade-in" data-testid="family-members-page">
