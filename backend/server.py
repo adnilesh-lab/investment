@@ -129,15 +129,27 @@ async def update_family_member(member_id: str, member: FamilyMemberCreate):
 
 @api_router.delete("/family-members/{member_id}")
 async def delete_family_member(member_id: str):
-    # Delete member's investments first
-    await db.investments.delete_many({"member_id": member_id})
+    try:
+        # Delete member's investments first
+        investments_deleted = await db.investments.delete_many({"member_id": member_id})
+        print(f"Deleted {investments_deleted.deleted_count} investments for member {member_id}")
+        
+        # Try to delete the member using both possible ID fields
+        result = await db.family_members.delete_one({"id": member_id})
+        if result.deleted_count == 0:
+            # Try with _id field if id field didn't work
+            result = await db.family_members.delete_one({"_id": member_id})
+        
+        if result.deleted_count == 0:
+            print(f"Member {member_id} not found in database")
+            raise HTTPException(status_code=404, detail="Family member not found")
+        
+        print(f"Successfully deleted member {member_id}")
+        return {"message": "Family member deleted successfully"}
     
-    # Delete the member
-    result = await db.family_members.delete_one({"id": member_id})
-    if result.deleted_count == 0:
-        raise HTTPException(status_code=404, detail="Family member not found")
-    
-    return {"message": "Family member deleted successfully"}
+    except Exception as e:
+        print(f"Error deleting member {member_id}: {e}")
+        raise HTTPException(status_code=500, detail="Failed to delete family member")
 
 # Investment Routes
 @api_router.post("/investments", response_model=Investment)
