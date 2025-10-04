@@ -185,14 +185,34 @@ const FamilyMembers = () => {
       
       console.log('Deleting investor ID:', memberId);
       await axios.delete(`${API}/family-members/${memberId}`);
+      
+      // Immediately update the UI by removing from state
+      setFamilyMembers(prevMembers => 
+        prevMembers.filter(member => member.id !== memberId)
+      );
+      
+      // Update stats by removing this member
+      setMemberStats(prevStats => {
+        const { [memberId]: removed, ...remainingStats } = prevStats;
+        return remainingStats;
+      });
+      
       toast.success(`${memberName} deleted successfully`);
-      fetchFamilyMembers();
-      fetchMemberStats();
+      
+      // Also refresh from server to ensure consistency
+      setTimeout(() => {
+        fetchFamilyMembers();
+        fetchMemberStats();
+      }, 500);
+      
     } catch (error) {
       console.error('Failed to delete investor:', error);
       if (error.response && error.response.status === 404) {
-        toast.error(`Investor ${memberName} not found. Refreshing the list...`);
-        fetchFamilyMembers();
+        // If not found, remove from UI anyway since it doesn't exist
+        setFamilyMembers(prevMembers => 
+          prevMembers.filter(member => member.id !== memberId)
+        );
+        toast.success(`${memberName} removed from display`);
       } else {
         toast.error(`Failed to delete ${memberName}. Please try again.`);
       }
