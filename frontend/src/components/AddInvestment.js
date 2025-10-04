@@ -222,7 +222,7 @@ const AddInvestment = () => {
           </div>
 
           {/* Financial Details */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <Label htmlFor="purchase_amount" className="text-sm font-medium text-gray-700 mb-2 block">
                 Purchase Amount (₹) *
@@ -257,10 +257,13 @@ const AddInvestment = () => {
                 data-testid="interest-rate-input"
               />
             </div>
+          </div>
 
+          {/* Date and Interest Details */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
               <Label htmlFor="interest_date" className="text-sm font-medium text-gray-700 mb-2 block">
-                Interest/Maturity Date
+                Interest Date
               </Label>
               <Input
                 id="interest_date"
@@ -269,6 +272,35 @@ const AddInvestment = () => {
                 onChange={(e) => handleInputChange('interest_date', e.target.value)}
                 className="form-input"
                 data-testid="interest-date-input"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="maturity_date" className="text-sm font-medium text-gray-700 mb-2 block">
+                Date of Maturity
+              </Label>
+              <Input
+                id="maturity_date"
+                type="date"
+                value={formData.maturity_date}
+                onChange={(e) => handleInputChange('maturity_date', e.target.value)}
+                className="form-input"
+                data-testid="maturity-date-input"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="month_of_interest" className="text-sm font-medium text-gray-700 mb-2 block">
+                Month of Interest
+              </Label>
+              <Input
+                id="month_of_interest"
+                type="text"
+                value={formData.month_of_interest}
+                onChange={(e) => handleInputChange('month_of_interest', e.target.value)}
+                placeholder="e.g., Jan, Feb, Quarterly"
+                className="form-input"
+                data-testid="month-of-interest-input"
               />
             </div>
           </div>
