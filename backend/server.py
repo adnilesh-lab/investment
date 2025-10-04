@@ -139,27 +139,21 @@ async def get_investment(investment_id: str):
 
 @api_router.put("/investments/{investment_id}", response_model=Investment)
 async def update_investment(investment_id: str, investment: InvestmentCreate):
-    if not ObjectId.is_valid(investment_id):
-        raise HTTPException(status_code=400, detail="Invalid investment ID")
-    
     # Verify member exists
-    if not ObjectId.is_valid(investment.member_id):
-        raise HTTPException(status_code=400, detail="Invalid member ID")
-    
-    member = await db.family_members.find_one({"_id": ObjectId(investment.member_id)})
+    member = await db.family_members.find_one({"id": investment.member_id})
     if not member:
         raise HTTPException(status_code=404, detail="Family member not found")
     
     investment_dict = investment.dict()
     result = await db.investments.update_one(
-        {"_id": ObjectId(investment_id)},
+        {"id": investment_id},
         {"$set": investment_dict}
     )
     
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Investment not found")
     
-    updated_investment = await db.investments.find_one({"_id": ObjectId(investment_id)})
+    updated_investment = await db.investments.find_one({"id": investment_id})
     return Investment(**updated_investment)
 
 @api_router.delete("/investments/{investment_id}")
