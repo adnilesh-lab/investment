@@ -372,7 +372,7 @@ const FamilyMembers = () => {
             id="phone_number"
             type="tel"
             value={member.phone_number || ''}
-            onChange={(e) => handleInputChange('phone_number', e.target.value, isEdit)}
+            onChange={(e) => updateMember('phone_number', e.target.value)}
             placeholder="+91 9876543210"
             className="form-input"
             data-testid="phone-input"
