@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
-import { Plus, Search, Filter, Trash2, Edit, ExternalLink, Phone } from 'lucide-react';
+import { Plus, Search, Filter, Trash2, Edit, Phone } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
