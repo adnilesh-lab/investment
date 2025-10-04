@@ -485,7 +485,7 @@ const FamilyMembers = () => {
               Update Investor
             </Button>
           </DialogFooter>
-        </Dialog>
+        </DialogContent>
       </Dialog>
 
       {/* Family Members List */}
