@@ -247,7 +247,7 @@ const ViewInvestments = () => {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
                     {investment.interest_rate && (
                       <div>
                         <p className="text-sm text-gray-500">Interest Rate</p>
@@ -256,8 +256,20 @@ const ViewInvestments = () => {
                     )}
                     {investment.interest_date && (
                       <div>
-                        <p className="text-sm text-gray-500">Interest/Maturity Date</p>
+                        <p className="text-sm text-gray-500">Interest Date</p>
                         <p className="font-semibold">{new Date(investment.interest_date).toLocaleDateString()}</p>
+                      </div>
+                    )}
+                    {investment.maturity_date && (
+                      <div>
+                        <p className="text-sm text-gray-500">Date of Maturity</p>
+                        <p className="font-semibold">{new Date(investment.maturity_date).toLocaleDateString()}</p>
+                      </div>
+                    )}
+                    {investment.month_of_interest && (
+                      <div>
+                        <p className="text-sm text-gray-500">Month of Interest</p>
+                        <p className="font-semibold">{investment.month_of_interest}</p>
                       </div>
                     )}
                     {investment.contact_number && (
@@ -269,18 +281,10 @@ const ViewInvestments = () => {
                         </div>
                       </div>
                     )}
-                    {investment.website && (
+                    {investment.other_details && (
                       <div>
-                        <p className="text-sm text-gray-500">Website</p>
-                        <a
-                          href={investment.website}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center space-x-1 text-blue-600 hover:text-blue-700 font-semibold text-sm"
-                        >
-                          <ExternalLink className="w-3 h-3" />
-                          <span>Visit</span>
-                        </a>
+                        <p className="text-sm text-gray-500">Other Details</p>
+                        <p className="font-semibold text-sm">{investment.other_details}</p>
                       </div>
                     )}
                   </div>
