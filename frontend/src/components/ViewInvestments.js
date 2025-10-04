@@ -175,7 +175,7 @@ const ViewInvestments = () => {
                 <SelectValue placeholder="All types" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All types</SelectItem>
+                <SelectItem value="all">All types</SelectItem>
                 {investmentTypes.map((type) => (
                   <SelectItem key={type} value={type}>
                     {type}
