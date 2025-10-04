@@ -336,15 +336,8 @@ const FamilyMembers = () => {
             type="number"
             min="0"
             max="120"
-            value={member.age}
-            onChange={(e) => {
-              const value = e.target.value;
-              if (isEdit) {
-                setEditingMember(prev => ({ ...prev, age: value }));
-              } else {
-                setNewMember(prev => ({ ...prev, age: value }));
-              }
-            }}
+            value={member.age || ''}
+            onChange={(e) => handleInputChange('age', e.target.value, isEdit)}
             placeholder="Age in years"
             className="form-input"
             data-testid="age-input"
@@ -358,15 +351,8 @@ const FamilyMembers = () => {
           <Input
             id="pan_number"
             type="text"
-            value={member.pan_number}
-            onChange={(e) => {
-              const value = e.target.value.toUpperCase();
-              if (isEdit) {
-                setEditingMember(prev => ({ ...prev, pan_number: value }));
-              } else {
-                setNewMember(prev => ({ ...prev, pan_number: value }));
-              }
-            }}
+            value={member.pan_number || ''}
+            onChange={(e) => handleInputChange('pan_number', e.target.value.toUpperCase(), isEdit)}
             placeholder="ABCDE1234F"
             className="form-input"
             maxLength="10"
