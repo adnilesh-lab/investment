@@ -405,7 +405,7 @@ const FamilyMembers = () => {
             id="occupation"
             type="text"
             value={member.occupation || ''}
-            onChange={(e) => handleInputChange('occupation', e.target.value, isEdit)}
+            onChange={(e) => updateMember('occupation', e.target.value)}
             placeholder="e.g., Software Engineer, Doctor, Student"
             className="form-input"
             data-testid="occupation-input"
