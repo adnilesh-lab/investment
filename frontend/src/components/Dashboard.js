@@ -66,7 +66,7 @@ const Dashboard = () => {
         <div className="stat-card p-6" data-testid="total-members-stat">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Name of Investors</p>
+              <p className="text-sm font-medium text-gray-600">Investors</p>
               <p className="text-3xl font-bold text-gray-900">{stats.members_count}</p>
             </div>
             <div className="p-3 bg-blue-100 rounded-full">
