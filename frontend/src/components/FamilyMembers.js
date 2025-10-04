@@ -419,7 +419,7 @@ const FamilyMembers = () => {
           <textarea
             id="address"
             value={member.address || ''}
-            onChange={(e) => handleInputChange('address', e.target.value, isEdit)}
+            onChange={(e) => updateMember('address', e.target.value)}
             placeholder="Enter complete address"
             className="w-full p-3 border border-gray-300 rounded-lg resize-none"
             rows="3"
