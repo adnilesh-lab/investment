@@ -248,16 +248,16 @@ const ViewInvestments = () => {
                   </div>
 
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
+                    {investment.purchase_date && (
+                      <div>
+                        <p className="text-sm text-gray-500">Date of Purchase</p>
+                        <p className="font-semibold">{new Date(investment.purchase_date).toLocaleDateString()}</p>
+                      </div>
+                    )}
                     {investment.interest_rate && (
                       <div>
                         <p className="text-sm text-gray-500">Interest Rate</p>
                         <p className="font-semibold">{investment.interest_rate}%</p>
-                      </div>
-                    )}
-                    {investment.interest_date && (
-                      <div>
-                        <p className="text-sm text-gray-500">Interest Date</p>
-                        <p className="font-semibold">{new Date(investment.interest_date).toLocaleDateString()}</p>
                       </div>
                     )}
                     {investment.maturity_date && (
