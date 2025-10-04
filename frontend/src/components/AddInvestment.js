@@ -29,11 +29,6 @@ const AddInvestment = () => {
     additional_fields: {}
   });
 
-  const months = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-  ];
-
   const investmentTypes = [
     'Mutual Funds',
     'Stocks',
@@ -48,26 +43,27 @@ const AddInvestment = () => {
     'Other Assets'
   ];
 
-  const fetchFamilyMembers = async () => {
-    try {
-      const response = await axios.get(`${API}/family-members`);
-      console.log('Family members loaded:', response.data.length, 'members');
-      response.data.forEach(member => {
-        console.log(`- ${member.name} (${member.relationship}) - ID: ${member.id}`);
-      });
-      setFamilyMembers(response.data);
-    } catch (error) {
-      console.error('Failed to fetch family members:', error);
-      toast.error('Failed to load family members');
-    }
-  };
+  const months = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
 
   useEffect(() => {
     fetchFamilyMembers();
   }, []);
 
+  const fetchFamilyMembers = async () => {
+    try {
+      const response = await axios.get(`${API}/family-members`);
+      setFamilyMembers(response.data);
+      console.log('✅ Loaded family members:', response.data);
+    } catch (error) {
+      console.error('❌ Failed to fetch family members:', error);
+      toast.error('Failed to load family members');
+    }
+  };
+
   const handleInputChange = (field, value) => {
-    console.log(`Field changed: ${field} = "${value}"`);
     setFormData(prev => ({
       ...prev,
       [field]: value
@@ -110,23 +106,10 @@ const AddInvestment = () => {
     }
   };
 
-  const updateFieldName = (oldKey, newKey) => {
-    if (newKey && newKey.trim() && newKey !== oldKey) {
-      const value = formData.additional_fields[oldKey];
-      setFormData(prev => {
-        const newFields = { ...prev.additional_fields };
-        delete newFields[oldKey];
-        newFields[newKey.trim()] = value;
-        return {
-          ...prev,
-          additional_fields: newFields
-        };
-      });
-    }
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    console.log('📝 Current form data:', formData);
     
     if (!formData.member_id || !formData.investment_name || !formData.issued_by || 
         !formData.investment_type || !formData.purchase_amount) {
@@ -143,11 +126,13 @@ const AddInvestment = () => {
         interest_rate: formData.interest_rate ? parseFloat(formData.interest_rate) : null,
       };
 
-      await axios.post(`${API}/investments`, submitData);
+      console.log('🚀 Submitting to API:', submitData);
+      const response = await axios.post(`${API}/investments`, submitData);
+      console.log('✅ Investment saved:', response.data);
       toast.success('Investment added successfully!');
       navigate('/investments');
     } catch (error) {
-      console.error('Failed to add investment:', error);
+      console.error('❌ Failed to add investment:', error);
       toast.error('Failed to add investment. Please try again.');
     } finally {
       setLoading(false);
@@ -175,24 +160,21 @@ const AddInvestment = () => {
 
       <div className="glass-card p-8">
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Family Member Selection */}
+          {/* Family Member & Investment Type */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <Label htmlFor="member_id" className="text-sm font-medium text-gray-700 mb-2 block">
-                Family Member *
+                Family Member * ({familyMembers.length} available)
               </Label>
               <select
                 id="member_id"
                 value={formData.member_id}
-                onChange={(e) => {
-                  console.log('Member selection changed to:', e.target.value);
-                  handleInputChange('member_id', e.target.value);
-                }}
-                className="form-input w-full p-3 border border-gray-300 rounded-lg"
+                onChange={(e) => handleInputChange('member_id', e.target.value)}
+                className="w-full p-3 border border-gray-300 rounded-lg bg-white"
                 required
                 data-testid="member-select"
               >
-                <option value="">Select family member</option>
+                <option value="">-- Select Family Member --</option>
                 {familyMembers.map((member) => (
                   <option key={member.id} value={member.id}>
                     {member.name} ({member.relationship})
@@ -208,15 +190,12 @@ const AddInvestment = () => {
               <select
                 id="investment_type"
                 value={formData.investment_type}
-                onChange={(e) => {
-                  console.log('Investment type changed to:', e.target.value);
-                  handleInputChange('investment_type', e.target.value);
-                }}
-                className="form-input w-full p-3 border border-gray-300 rounded-lg"
+                onChange={(e) => handleInputChange('investment_type', e.target.value)}
+                className="w-full p-3 border border-gray-300 rounded-lg bg-white"
                 required
                 data-testid="investment-type-select"
               >
-                <option value="">Select investment type</option>
+                <option value="">-- Select Investment Type --</option>
                 {investmentTypes.map((type) => (
                   <option key={type} value={type}>
                     {type}
@@ -337,10 +316,10 @@ const AddInvestment = () => {
                 id="month_of_interest"
                 value={formData.month_of_interest}
                 onChange={(e) => handleInputChange('month_of_interest', e.target.value)}
-                className="form-input w-full p-3 border border-gray-300 rounded-lg"
+                className="w-full p-3 border border-gray-300 rounded-lg bg-white"
                 data-testid="month-of-interest-select"
               >
-                <option value="">Select month</option>
+                <option value="">-- Select Month --</option>
                 {months.map((month) => (
                   <option key={month} value={month}>
                     {month}
@@ -403,14 +382,7 @@ const AddInvestment = () => {
             {Object.entries(formData.additional_fields).map(([key, value]) => (
               <div key={key} className="bg-gray-50 rounded-lg p-4 mb-4 border">
                 <div className="flex items-center justify-between mb-2">
-                  <Input
-                    type="text"
-                    value={key}
-                    onChange={(e) => updateFieldName(key, e.target.value)}
-                    onBlur={(e) => updateFieldName(key, e.target.value)}
-                    className="form-input font-medium max-w-xs"
-                    placeholder="Field name"
-                  />
+                  <Label className="font-medium">{key}</Label>
                   <Button
                     type="button"
                     variant="outline"
@@ -437,6 +409,14 @@ const AddInvestment = () => {
                 <p className="text-sm">Click "Add Custom Field" to add fields like Folio Number, Policy Number, etc.</p>
               </div>
             )}
+          </div>
+
+          {/* Debug Info */}
+          <div className="bg-gray-100 p-4 rounded-lg">
+            <p className="text-sm font-medium text-gray-700 mb-2">Form Debug Info:</p>
+            <p className="text-xs text-gray-600">Family Members Loaded: {familyMembers.length}</p>
+            <p className="text-xs text-gray-600">Selected Member: {formData.member_id || 'None'}</p>
+            <p className="text-xs text-gray-600">Investment Type: {formData.investment_type || 'None'}</p>
           </div>
 
           {/* Submit Button */}
