@@ -55,10 +55,12 @@ const FamilyMembers = () => {
   useEffect(() => {
     const loadData = async () => {
       setLoading(true);
-      await Promise.all([
-        fetchFamilyMembers(),
-        fetchMemberStats()
-      ]);
+      // Force fresh data by adding timestamp to prevent caching
+      const timestamp = new Date().getTime();
+      const response = await axios.get(`${API}/family-members?_t=${timestamp}`);
+      setFamilyMembers(response.data);
+      
+      await fetchMemberStats();
       setLoading(false);
     };
     loadData();
