@@ -64,15 +64,11 @@ const AddInvestment = () => {
   }, []);
 
   const handleInputChange = (field, value) => {
-    console.log(`📝 Field changed: ${field} = "${value}"`);
-    setFormData(prev => {
-      const newData = {
-        ...prev,
-        [field]: value
-      };
-      console.log('📊 Updated form data:', newData);
-      return newData;
-    });
+    console.log(`Field changed: ${field} = "${value}"`);
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
   };
 
   const handleAdditionalFieldChange = (key, value) => {
