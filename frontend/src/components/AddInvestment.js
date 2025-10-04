@@ -336,18 +336,20 @@ const AddInvestment = () => {
               <Label htmlFor="month_of_interest" className="text-sm font-medium text-gray-700 mb-2 block">
                 Month of Interest
               </Label>
-              <Select onValueChange={(value) => handleInputChange('month_of_interest', value)}>
-                <SelectTrigger className="form-input" data-testid="month-of-interest-select">
-                  <SelectValue placeholder="Select month" />
-                </SelectTrigger>
-                <SelectContent>
-                  {months.map((month) => (
-                    <SelectItem key={month} value={month}>
-                      {month}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <select
+                id="month_of_interest"
+                value={formData.month_of_interest}
+                onChange={(e) => handleInputChange('month_of_interest', e.target.value)}
+                className="form-input w-full p-3 border border-gray-300 rounded-lg"
+                data-testid="month-of-interest-select"
+              >
+                <option value="">Select month</option>
+                {months.map((month) => (
+                  <option key={month} value={month}>
+                    {month}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
