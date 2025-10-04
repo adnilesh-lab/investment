@@ -40,7 +40,7 @@ class FamilyMemberCreate(BaseModel):
     relationship: str
 
 class Investment(BaseModel):
-    id: Optional[PyObjectId] = Field(default_factory=PyObjectId, alias="_id")
+    id: Optional[str] = Field(default_factory=lambda: str(uuid.uuid4()))
     member_id: str
     investment_name: str
     issued_by: str
@@ -55,8 +55,6 @@ class Investment(BaseModel):
 
     class Config:
         populate_by_name = True
-        arbitrary_types_allowed = True
-        json_encoders = {ObjectId: str}
 
 class InvestmentCreate(BaseModel):
     member_id: str
