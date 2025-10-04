@@ -211,18 +211,21 @@ const AddInvestment = () => {
               <Label htmlFor="investment_type" className="text-sm font-medium text-gray-700 mb-2 block">
                 Investment Type *
               </Label>
-              <Select onValueChange={(value) => handleInputChange('investment_type', value)} required>
-                <SelectTrigger className="form-input" data-testid="investment-type-select">
-                  <SelectValue placeholder="Select investment type" />
-                </SelectTrigger>
-                <SelectContent>
-                  {investmentTypes.map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {type}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <select
+                id="investment_type"
+                value={formData.investment_type}
+                onChange={(e) => handleInputChange('investment_type', e.target.value)}
+                className="form-input w-full p-3 border border-gray-300 rounded-lg"
+                required
+                data-testid="investment-type-select"
+              >
+                <option value="">Select investment type</option>
+                {investmentTypes.map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
