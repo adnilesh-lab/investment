@@ -82,24 +82,44 @@ const AddInvestment = () => {
   };
 
   const addAdditionalField = () => {
-    const key = `custom_field_${Date.now()}`;
-    setFormData(prev => ({
-      ...prev,
-      additional_fields: {
-        ...prev.additional_fields,
-        [key]: ''
-      }
-    }));
+    const fieldName = prompt("Enter field name (e.g., 'Folio Number', 'Policy Number'):");
+    if (fieldName && fieldName.trim()) {
+      const key = fieldName.trim();
+      setFormData(prev => ({
+        ...prev,
+        additional_fields: {
+          ...prev.additional_fields,
+          [key]: ''
+        }
+      }));
+    }
   };
 
   const removeAdditionalField = (key) => {
-    setFormData(prev => {
-      const { [key]: removed, ...rest } = prev.additional_fields;
-      return {
-        ...prev,
-        additional_fields: rest
-      };
-    });
+    if (window.confirm(`Remove field "${key}"?`)) {
+      setFormData(prev => {
+        const { [key]: removed, ...rest } = prev.additional_fields;
+        return {
+          ...prev,
+          additional_fields: rest
+        };
+      });
+    }
+  };
+
+  const updateFieldName = (oldKey, newKey) => {
+    if (newKey && newKey.trim() && newKey !== oldKey) {
+      const value = formData.additional_fields[oldKey];
+      setFormData(prev => {
+        const newFields = { ...prev.additional_fields };
+        delete newFields[oldKey];
+        newFields[newKey.trim()] = value;
+        return {
+          ...prev,
+          additional_fields: newFields
+        };
+      });
+    }
   };
 
   const handleSubmit = async (e) => {
