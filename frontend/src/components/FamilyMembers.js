@@ -353,7 +353,7 @@ const FamilyMembers = () => {
             id="pan_number"
             type="text"
             value={member.pan_number || ''}
-            onChange={(e) => handleInputChange('pan_number', e.target.value.toUpperCase(), isEdit)}
+            onChange={(e) => updateMember('pan_number', e.target.value.toUpperCase())}
             placeholder="ABCDE1234F"
             className="form-input"
             maxLength="10"
