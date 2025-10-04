@@ -284,15 +284,16 @@ const FamilyMembers = () => {
     );
   }
 
-  const handleInputChange = (field, value, isEdit = false) => {
-    if (isEdit) {
-      setEditingMember(prev => ({ ...prev, [field]: value }));
-    } else {
-      setNewMember(prev => ({ ...prev, [field]: value }));
-    }
-  };
+  const MemberForm = ({ member, onSubmit, isEdit = false }) => {
+    const updateMember = (field, value) => {
+      if (isEdit) {
+        setEditingMember(prev => ({ ...prev, [field]: value }));
+      } else {
+        setNewMember(prev => ({ ...prev, [field]: value }));
+      }
+    };
 
-  const MemberForm = ({ member, onSubmit, isEdit = false }) => (
+    return (
     <div className="space-y-6 max-h-96 overflow-y-auto">
       {/* Basic Information */}
       <div>
