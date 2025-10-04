@@ -1,0 +1,391 @@
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
+import { Save, ArrowLeft, Plus } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { Label } from './ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Textarea } from './ui/textarea';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+const AddInvestment = () => {
+  const navigate = useNavigate();
+  const [familyMembers, setFamilyMembers] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    member_id: '',
+    investment_name: '',
+    issued_by: '',
+    investment_type: '',
+    purchase_amount: '',
+    interest_rate: '',
+    interest_date: '',
+    contact_number: '',
+    website: '',
+    additional_fields: {}
+  });
+
+  const investmentTypes = [
+    'Mutual Funds',
+    'Stocks',
+    'Bonds',
+    'Securities',
+    'Fixed Deposits',
+    'PPF',
+    'Insurance Policies',
+    'Real Estate',
+    'Gold',
+    'RBI Bonds',
+    'Other Assets'
+  ];
+
+  const fetchFamilyMembers = async () => {
+    try {
+      const response = await axios.get(`${API}/family-members`);
+      setFamilyMembers(response.data);
+    } catch (error) {
+      console.error('Failed to fetch family members:', error);
+      toast.error('Failed to load family members');
+    }
+  };
+
+  useEffect(() => {
+    fetchFamilyMembers();
+  }, []);
+
+  const handleInputChange = (field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const handleAdditionalFieldChange = (key, value) => {
+    setFormData(prev => ({
+      ...prev,
+      additional_fields: {
+        ...prev.additional_fields,
+        [key]: value
+      }
+    }));
+  };
+
+  const addAdditionalField = () => {
+    const key = `custom_field_${Date.now()}`;
+    setFormData(prev => ({
+      ...prev,
+      additional_fields: {
+        ...prev.additional_fields,
+        [key]: ''
+      }
+    }));
+  };
+
+  const removeAdditionalField = (key) => {
+    setFormData(prev => {
+      const { [key]: removed, ...rest } = prev.additional_fields;
+      return {
+        ...prev,
+        additional_fields: rest
+      };
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!formData.member_id || !formData.investment_name || !formData.issued_by || 
+        !formData.investment_type || !formData.purchase_amount) {
+      toast.error('Please fill in all required fields');
+      return;
+    }
+
+    setLoading(true);
+    
+    try {
+      const submitData = {
+        ...formData,
+        purchase_amount: parseFloat(formData.purchase_amount),
+        interest_rate: formData.interest_rate ? parseFloat(formData.interest_rate) : null,
+      };
+
+      await axios.post(`${API}/investments`, submitData);
+      toast.success('Investment added successfully!');
+      navigate('/investments');
+    } catch (error) {
+      console.error('Failed to add investment:', error);
+      toast.error('Failed to add investment. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fade-in" data-testid="add-investment-page">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">Add New Investment</h1>
+          <p className="text-lg text-gray-600">Record a new investment for your family portfolio</p>
+        </div>
+        <Button
+          variant="outline"
+          onClick={() => navigate('/')}
+          className="flex items-center space-x-2"
+          data-testid="back-to-dashboard-btn"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span className="hidden sm:inline">Back to Dashboard</span>
+        </Button>
+      </div>
+
+      <div className="glass-card p-8">
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Family Member Selection */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <Label htmlFor="member_id" className="text-sm font-medium text-gray-700 mb-2 block">
+                Family Member *
+              </Label>
+              <Select onValueChange={(value) => handleInputChange('member_id', value)} required>
+                <SelectTrigger className="form-input" data-testid="member-select">
+                  <SelectValue placeholder="Select family member" />
+                </SelectTrigger>
+                <SelectContent>
+                  {familyMembers.map((member) => (
+                    <SelectItem key={member.id} value={member.id}>
+                      {member.name} ({member.relationship})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label htmlFor="investment_type" className="text-sm font-medium text-gray-700 mb-2 block">
+                Investment Type *
+              </Label>
+              <Select onValueChange={(value) => handleInputChange('investment_type', value)} required>
+                <SelectTrigger className="form-input" data-testid="investment-type-select">
+                  <SelectValue placeholder="Select investment type" />
+                </SelectTrigger>
+                <SelectContent>
+                  {investmentTypes.map((type) => (
+                    <SelectItem key={type} value={type}>
+                      {type}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {/* Basic Investment Details */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <Label htmlFor="investment_name" className="text-sm font-medium text-gray-700 mb-2 block">
+                Investment Name *
+              </Label>
+              <Input
+                id="investment_name"
+                type="text"
+                value={formData.investment_name}
+                onChange={(e) => handleInputChange('investment_name', e.target.value)}
+                placeholder="e.g., HDFC Top 100 Fund"
+                className="form-input"
+                required
+                data-testid="investment-name-input"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="issued_by" className="text-sm font-medium text-gray-700 mb-2 block">
+                Issued By *
+              </Label>
+              <Input
+                id="issued_by"
+                type="text"
+                value={formData.issued_by}
+                onChange={(e) => handleInputChange('issued_by', e.target.value)}
+                placeholder="e.g., HDFC Mutual Fund"
+                className="form-input"
+                required
+                data-testid="issued-by-input"
+              />
+            </div>
+          </div>
+
+          {/* Financial Details */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+              <Label htmlFor="purchase_amount" className="text-sm font-medium text-gray-700 mb-2 block">
+                Purchase Amount (₹) *
+              </Label>
+              <Input
+                id="purchase_amount"
+                type="number"
+                step="0.01"
+                min="0"
+                value={formData.purchase_amount}
+                onChange={(e) => handleInputChange('purchase_amount', e.target.value)}
+                placeholder="50000"
+                className="form-input"
+                required
+                data-testid="purchase-amount-input"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="interest_rate" className="text-sm font-medium text-gray-700 mb-2 block">
+                Interest Rate (%)
+              </Label>
+              <Input
+                id="interest_rate"
+                type="number"
+                step="0.01"
+                min="0"
+                value={formData.interest_rate}
+                onChange={(e) => handleInputChange('interest_rate', e.target.value)}
+                placeholder="12.5"
+                className="form-input"
+                data-testid="interest-rate-input"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="interest_date" className="text-sm font-medium text-gray-700 mb-2 block">
+                Interest/Maturity Date
+              </Label>
+              <Input
+                id="interest_date"
+                type="date"
+                value={formData.interest_date}
+                onChange={(e) => handleInputChange('interest_date', e.target.value)}
+                className="form-input"
+                data-testid="interest-date-input"
+              />
+            </div>
+          </div>
+
+          {/* Contact Details */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <Label htmlFor="contact_number" className="text-sm font-medium text-gray-700 mb-2 block">
+                Contact Number
+              </Label>
+              <Input
+                id="contact_number"
+                type="tel"
+                value={formData.contact_number}
+                onChange={(e) => handleInputChange('contact_number', e.target.value)}
+                placeholder="+91 9876543210"
+                className="form-input"
+                data-testid="contact-number-input"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="website" className="text-sm font-medium text-gray-700 mb-2 block">
+                Website
+              </Label>
+              <Input
+                id="website"
+                type="url"
+                value={formData.website}
+                onChange={(e) => handleInputChange('website', e.target.value)}
+                placeholder="https://www.hdfcfund.com"
+                className="form-input"
+                data-testid="website-input"
+              />
+            </div>
+          </div>
+
+          {/* Additional Fields */}
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <Label className="text-sm font-medium text-gray-700">Additional Information</Label>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={addAdditionalField}
+                className="flex items-center space-x-2"
+                data-testid="add-additional-field-btn"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add Field</span>
+              </Button>
+            </div>
+
+            {Object.entries(formData.additional_fields).map(([key, value]) => (
+              <div key={key} className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <Input
+                  type="text"
+                  placeholder="Field name (e.g., Folio Number)"
+                  value={key.replace('custom_field_', '')}
+                  onChange={(e) => {
+                    const newKey = `custom_field_${e.target.value}`;
+                    const newFields = { ...formData.additional_fields };
+                    delete newFields[key];
+                    newFields[newKey] = value;
+                    setFormData(prev => ({ ...prev, additional_fields: newFields }));
+                  }}
+                  className="form-input"
+                />
+                <div className="flex space-x-2">
+                  <Input
+                    type="text"
+                    placeholder="Field value"
+                    value={value}
+                    onChange={(e) => handleAdditionalFieldChange(key, e.target.value)}
+                    className="form-input flex-1"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => removeAdditionalField(key)}
+                    className="px-3"
+                  >
+                    ✕
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Submit Button */}
+          <div className="flex justify-end space-x-4 pt-6">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => navigate('/investments')}
+              data-testid="cancel-btn"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              disabled={loading}
+              className="flex items-center space-x-2"
+              data-testid="save-investment-btn"
+            >
+              {loading ? (
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+              ) : (
+                <Save className="w-4 h-4" />
+              )}
+              <span>{loading ? 'Saving...' : 'Save Investment'}</span>
+            </Button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default AddInvestment;
