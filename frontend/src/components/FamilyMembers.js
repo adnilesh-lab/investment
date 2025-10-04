@@ -435,7 +435,7 @@ const FamilyMembers = () => {
             id="photo_url"
             type="url"
             value={member.photo_url || ''}
-            onChange={(e) => handleInputChange('photo_url', e.target.value, isEdit)}
+            onChange={(e) => updateMember('photo_url', e.target.value)}
             placeholder="https://example.com/photo.jpg"
             className="form-input"
             data-testid="photo-url-input"
