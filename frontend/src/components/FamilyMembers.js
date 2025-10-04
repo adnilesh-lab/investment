@@ -173,6 +173,16 @@ const FamilyMembers = () => {
 
   const handleDeleteMember = async (memberId, memberName) => {
     try {
+      console.log('Checking investments for investor ID:', memberId);
+      
+      // First check if investor has any investments
+      const investmentsResponse = await axios.get(`${API}/investments?member_id=${memberId}`);
+      
+      if (investmentsResponse.data && investmentsResponse.data.length > 0) {
+        toast.error(`Cannot delete ${memberName}. This investor is linked with ${investmentsResponse.data.length} investment(s). Please delete the investments first.`);
+        return;
+      }
+      
       console.log('Deleting investor ID:', memberId);
       await axios.delete(`${API}/family-members/${memberId}`);
       toast.success(`${memberName} deleted successfully`);
@@ -180,7 +190,12 @@ const FamilyMembers = () => {
       fetchMemberStats();
     } catch (error) {
       console.error('Failed to delete investor:', error);
-      toast.error(`Failed to delete ${memberName}. Please try again.`);
+      if (error.response && error.response.status === 404) {
+        toast.error(`Investor ${memberName} not found. Refreshing the list...`);
+        fetchFamilyMembers();
+      } else {
+        toast.error(`Failed to delete ${memberName}. Please try again.`);
+      }
     }
   };
 
