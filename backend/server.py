@@ -72,9 +72,10 @@ class InvestmentCreate(BaseModel):
 @api_router.post("/family-members", response_model=FamilyMember)
 async def create_family_member(member: FamilyMemberCreate):
     member_dict = member.dict()
+    member_dict["id"] = str(uuid.uuid4())
     member_dict["created_date"] = datetime.now(timezone.utc)
-    result = await db.family_members.insert_one(member_dict)
-    created_member = await db.family_members.find_one({"_id": result.inserted_id})
+    await db.family_members.insert_one(member_dict)
+    created_member = await db.family_members.find_one({"id": member_dict["id"]})
     return FamilyMember(**created_member)
 
 @api_router.get("/family-members", response_model=List[FamilyMember])
