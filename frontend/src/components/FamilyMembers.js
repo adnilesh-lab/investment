@@ -617,6 +617,7 @@ const FamilyMembers = () => {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        </div>
       </div>
 
       {/* Edit Dialog - Similar structure but with editingMember state */}
