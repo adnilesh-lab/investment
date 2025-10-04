@@ -131,10 +131,7 @@ async def get_investments(member_id: Optional[str] = None, investment_type: Opti
 
 @api_router.get("/investments/{investment_id}", response_model=Investment)
 async def get_investment(investment_id: str):
-    if not ObjectId.is_valid(investment_id):
-        raise HTTPException(status_code=400, detail="Invalid investment ID")
-    
-    investment = await db.investments.find_one({"_id": ObjectId(investment_id)})
+    investment = await db.investments.find_one({"id": investment_id})
     if not investment:
         raise HTTPException(status_code=404, detail="Investment not found")
     
