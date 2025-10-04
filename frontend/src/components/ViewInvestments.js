@@ -33,11 +33,11 @@ const ViewInvestments = () => {
     'Other Assets'
   ];
 
-  const fetchInvestments = async (memberId = '', type = '') => {
+  const fetchInvestments = async (memberId = 'all', type = 'all') => {
     try {
       const params = new URLSearchParams();
-      if (memberId) params.append('member_id', memberId);
-      if (type) params.append('investment_type', type);
+      if (memberId && memberId !== 'all') params.append('member_id', memberId);
+      if (type && type !== 'all') params.append('investment_type', type);
       
       const response = await axios.get(`${API}/investments?${params}`);
       setInvestments(response.data);
