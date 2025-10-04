@@ -190,18 +190,21 @@ const AddInvestment = () => {
               <Label htmlFor="member_id" className="text-sm font-medium text-gray-700 mb-2 block">
                 Family Member *
               </Label>
-              <Select onValueChange={(value) => handleInputChange('member_id', value)} required>
-                <SelectTrigger className="form-input" data-testid="member-select">
-                  <SelectValue placeholder="Select family member" />
-                </SelectTrigger>
-                <SelectContent>
-                  {familyMembers.map((member) => (
-                    <SelectItem key={member.id} value={member.id}>
-                      {member.name} ({member.relationship})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <select
+                id="member_id"
+                value={formData.member_id}
+                onChange={(e) => handleInputChange('member_id', e.target.value)}
+                className="form-input w-full p-3 border border-gray-300 rounded-lg"
+                required
+                data-testid="member-select"
+              >
+                <option value="">Select family member</option>
+                {familyMembers.map((member) => (
+                  <option key={member.id} value={member.id}>
+                    {member.name} ({member.relationship})
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>
