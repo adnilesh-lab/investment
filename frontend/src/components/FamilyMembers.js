@@ -338,7 +338,7 @@ const FamilyMembers = () => {
             min="0"
             max="120"
             value={member.age || ''}
-            onChange={(e) => handleInputChange('age', e.target.value, isEdit)}
+            onChange={(e) => updateMember('age', e.target.value)}
             placeholder="Age in years"
             className="form-input"
             data-testid="age-input"
