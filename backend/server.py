@@ -30,6 +30,15 @@ class FamilyMember(BaseModel):
     id: Optional[str] = Field(default_factory=lambda: str(uuid.uuid4()))
     name: str
     relationship: str
+    birth_date: Optional[str] = None
+    age: Optional[int] = None
+    pan_number: Optional[str] = None
+    photo_url: Optional[str] = None
+    address: Optional[str] = None
+    phone_number: Optional[str] = None
+    email: Optional[str] = None
+    occupation: Optional[str] = None
+    additional_info: Optional[Dict[str, Any]] = {}
     created_date: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
     class Config:
@@ -38,6 +47,15 @@ class FamilyMember(BaseModel):
 class FamilyMemberCreate(BaseModel):
     name: str
     relationship: str
+    birth_date: Optional[str] = None
+    age: Optional[int] = None
+    pan_number: Optional[str] = None
+    photo_url: Optional[str] = None
+    address: Optional[str] = None
+    phone_number: Optional[str] = None
+    email: Optional[str] = None
+    occupation: Optional[str] = None
+    additional_info: Optional[Dict[str, Any]] = {}
 
 class Investment(BaseModel):
     id: Optional[str] = Field(default_factory=lambda: str(uuid.uuid4()))
