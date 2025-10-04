@@ -158,10 +158,7 @@ async def update_investment(investment_id: str, investment: InvestmentCreate):
 
 @api_router.delete("/investments/{investment_id}")
 async def delete_investment(investment_id: str):
-    if not ObjectId.is_valid(investment_id):
-        raise HTTPException(status_code=400, detail="Invalid investment ID")
-    
-    result = await db.investments.delete_one({"_id": ObjectId(investment_id)})
+    result = await db.investments.delete_one({"id": investment_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Investment not found")
     
