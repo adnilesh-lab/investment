@@ -403,15 +403,8 @@ const FamilyMembers = () => {
           <Input
             id="occupation"
             type="text"
-            value={member.occupation}
-            onChange={(e) => {
-              const value = e.target.value;
-              if (isEdit) {
-                setEditingMember(prev => ({ ...prev, occupation: value }));
-              } else {
-                setNewMember(prev => ({ ...prev, occupation: value }));
-              }
-            }}
+            value={member.occupation || ''}
+            onChange={(e) => handleInputChange('occupation', e.target.value, isEdit)}
             placeholder="e.g., Software Engineer, Doctor, Student"
             className="form-input"
             data-testid="occupation-input"
@@ -424,15 +417,8 @@ const FamilyMembers = () => {
           </Label>
           <textarea
             id="address"
-            value={member.address}
-            onChange={(e) => {
-              const value = e.target.value;
-              if (isEdit) {
-                setEditingMember(prev => ({ ...prev, address: value }));
-              } else {
-                setNewMember(prev => ({ ...prev, address: value }));
-              }
-            }}
+            value={member.address || ''}
+            onChange={(e) => handleInputChange('address', e.target.value, isEdit)}
             placeholder="Enter complete address"
             className="w-full p-3 border border-gray-300 rounded-lg resize-none"
             rows="3"
@@ -447,15 +433,8 @@ const FamilyMembers = () => {
           <Input
             id="photo_url"
             type="url"
-            value={member.photo_url}
-            onChange={(e) => {
-              const value = e.target.value;
-              if (isEdit) {
-                setEditingMember(prev => ({ ...prev, photo_url: value }));
-              } else {
-                setNewMember(prev => ({ ...prev, photo_url: value }));
-              }
-            }}
+            value={member.photo_url || ''}
+            onChange={(e) => handleInputChange('photo_url', e.target.value, isEdit)}
             placeholder="https://example.com/photo.jpg"
             className="form-input"
             data-testid="photo-url-input"
