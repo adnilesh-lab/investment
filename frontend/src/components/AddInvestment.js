@@ -23,7 +23,7 @@ const AddInvestment = () => {
     purchase_date: '',
     interest_rate: '',
     maturity_date: '',
-    month_of_interest: '',
+    interest_date: '',
     contact_number: '',
     other_details: '',
     additional_fields: {}
@@ -41,11 +41,6 @@ const AddInvestment = () => {
     'Gold',
     'RBI Bonds',
     'Other Assets'
-  ];
-
-  const months = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
   ];
 
   useEffect(() => {
@@ -160,11 +155,11 @@ const AddInvestment = () => {
 
       <div className="glass-card p-8">
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Family Member & Investment Type */}
+          {/* Name of Investor & Investment Type */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <Label htmlFor="member_id" className="text-sm font-medium text-gray-700 mb-2 block">
-                Family Member * ({familyMembers.length} available)
+                Name of Investor * ({familyMembers.length} available)
               </Label>
               <select
                 id="member_id"
@@ -174,7 +169,7 @@ const AddInvestment = () => {
                 required
                 data-testid="member-select"
               >
-                <option value="">-- Select Family Member --</option>
+                <option value="">-- Select Name of Investor --</option>
                 {familyMembers.map((member) => (
                   <option key={member.id} value={member.id}>
                     {member.name} ({member.relationship})
@@ -309,23 +304,17 @@ const AddInvestment = () => {
             </div>
 
             <div>
-              <Label htmlFor="month_of_interest" className="text-sm font-medium text-gray-700 mb-2 block">
-                Month of Interest
+              <Label htmlFor="interest_date" className="text-sm font-medium text-gray-700 mb-2 block">
+                Date of Interest
               </Label>
-              <select
-                id="month_of_interest"
-                value={formData.month_of_interest}
-                onChange={(e) => handleInputChange('month_of_interest', e.target.value)}
-                className="w-full p-3 border border-gray-300 rounded-lg bg-white"
-                data-testid="month-of-interest-select"
-              >
-                <option value="">-- Select Month --</option>
-                {months.map((month) => (
-                  <option key={month} value={month}>
-                    {month}
-                  </option>
-                ))}
-              </select>
+              <Input
+                id="interest_date"
+                type="date"
+                value={formData.interest_date}
+                onChange={(e) => handleInputChange('interest_date', e.target.value)}
+                className="form-input"
+                data-testid="interest-date-input"
+              />
             </div>
           </div>
 
@@ -409,14 +398,6 @@ const AddInvestment = () => {
                 <p className="text-sm">Click "Add Custom Field" to add fields like Folio Number, Policy Number, etc.</p>
               </div>
             )}
-          </div>
-
-          {/* Debug Info */}
-          <div className="bg-gray-100 p-4 rounded-lg">
-            <p className="text-sm font-medium text-gray-700 mb-2">Form Debug Info:</p>
-            <p className="text-xs text-gray-600">Family Members Loaded: {familyMembers.length}</p>
-            <p className="text-xs text-gray-600">Selected Member: {formData.member_id || 'None'}</p>
-            <p className="text-xs text-gray-600">Investment Type: {formData.investment_type || 'None'}</p>
           </div>
 
           {/* Submit Button */}

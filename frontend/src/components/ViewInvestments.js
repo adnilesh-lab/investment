@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
-import { Plus, Search, Filter, Trash2, Edit, Phone } from 'lucide-react';
+import { Plus, Search, Filter, Trash2, Phone, Table, Grid } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -18,6 +18,7 @@ const ViewInvestments = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedMember, setSelectedMember] = useState('all');
   const [selectedType, setSelectedType] = useState('all');
+  const [viewMode, setViewMode] = useState('cards'); // 'cards' or 'table'
 
   const investmentTypes = [
     'Mutual Funds',
@@ -93,6 +94,11 @@ const ViewInvestments = () => {
     }).format(amount);
   };
 
+  const formatDate = (dateString) => {
+    if (!dateString) return 'N/A';
+    return new Date(dateString).toLocaleDateString('en-IN');
+  };
+
   const getMemberName = (memberId) => {
     const member = familyMembers.find(m => m.id === memberId);
     return member ? `${member.name} (${member.relationship})` : 'Unknown Member';
@@ -123,14 +129,40 @@ const ViewInvestments = () => {
           <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">Investment Portfolio</h1>
           <p className="text-lg text-gray-600">View and manage all family investments</p>
         </div>
-        <Link
-          to="/add-investment"
-          className="flex items-center space-x-2 px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 transition-colors duration-200"
-          data-testid="add-new-investment-btn"
-        >
-          <Plus className="w-5 h-5" />
-          <span>Add Investment</span>
-        </Link>
+        <div className="flex items-center space-x-4">
+          {/* View Mode Toggle */}
+          <div className="flex items-center bg-gray-100 rounded-lg p-1">
+            <Button
+              variant={viewMode === 'cards' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('cards')}
+              className="flex items-center space-x-2"
+              data-testid="cards-view-btn"
+            >
+              <Grid className="w-4 h-4" />
+              <span className="hidden sm:inline">Cards</span>
+            </Button>
+            <Button
+              variant={viewMode === 'table' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('table')}
+              className="flex items-center space-x-2"
+              data-testid="table-view-btn"
+            >
+              <Table className="w-4 h-4" />
+              <span className="hidden sm:inline">Table</span>
+            </Button>
+          </div>
+          
+          <Link
+            to="/add-investment"
+            className="flex items-center space-x-2 px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 transition-colors duration-200"
+            data-testid="add-new-investment-btn"
+          >
+            <Plus className="w-5 h-5" />
+            <span>Add Investment</span>
+          </Link>
+        </div>
       </div>
 
       {/* Filters */}
@@ -152,37 +184,37 @@ const ViewInvestments = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Filter by Member</label>
-            <Select value={selectedMember} onValueChange={setSelectedMember}>
-              <SelectTrigger className="form-input" data-testid="filter-member-select">
-                <SelectValue placeholder="All members" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All members</SelectItem>
-                {familyMembers.map((member) => (
-                  <SelectItem key={member.id} value={member.id}>
-                    {member.name} ({member.relationship})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Filter by Investor</label>
+            <select
+              value={selectedMember}
+              onChange={(e) => setSelectedMember(e.target.value)}
+              className="w-full p-3 border border-gray-300 rounded-lg bg-white"
+              data-testid="filter-member-select"
+            >
+              <option value="all">All investors</option>
+              {familyMembers.map((member) => (
+                <option key={member.id} value={member.id}>
+                  {member.name} ({member.relationship})
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Filter by Type</label>
-            <Select value={selectedType} onValueChange={setSelectedType}>
-              <SelectTrigger className="form-input" data-testid="filter-type-select">
-                <SelectValue placeholder="All types" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All types</SelectItem>
-                {investmentTypes.map((type) => (
-                  <SelectItem key={type} value={type}>
-                    {type}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <select
+              value={selectedType}
+              onChange={(e) => setSelectedType(e.target.value)}
+              className="w-full p-3 border border-gray-300 rounded-lg bg-white"
+              data-testid="filter-type-select"
+            >
+              <option value="all">All types</option>
+              {investmentTypes.map((type) => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="flex items-end">
@@ -203,7 +235,7 @@ const ViewInvestments = () => {
         </div>
       </div>
 
-      {/* Investments List */}
+      {/* Results */}
       {filteredInvestments.length === 0 ? (
         <div className="glass-card p-12 text-center">
           <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -229,7 +261,99 @@ const ViewInvestments = () => {
             </Link>
           )}
         </div>
+      ) : viewMode === 'table' ? (
+        /* Table View */
+        <div className="glass-card overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full" data-testid="investments-table">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Investment Details</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Investor</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Purchase Date</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Maturity Date</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Interest Rate</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {filteredInvestments.map((investment) => (
+                  <tr key={investment.id} className="hover:bg-gray-50">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div>
+                        <div className="text-sm font-medium text-gray-900">{investment.investment_name}</div>
+                        <div className="text-sm text-gray-500">Issued by: {investment.issued_by}</div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {getMemberName(investment.member_id)}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span className="investment-type-badge">{investment.investment_type}</span>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-green-600">
+                      {formatCurrency(investment.purchase_amount)}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {formatDate(investment.purchase_date)}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {formatDate(investment.maturity_date)}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {investment.interest_rate ? `${investment.interest_rate}%` : 'N/A'}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {investment.contact_number ? (
+                        <div className="flex items-center space-x-1">
+                          <Phone className="w-3 h-3 text-gray-400" />
+                          <span>{investment.contact_number}</span>
+                        </div>
+                      ) : 'N/A'}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                            data-testid={`delete-investment-${investment.id}`}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Delete Investment</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              Are you sure you want to delete "{investment.investment_name}"? This action cannot be undone.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() => handleDeleteInvestment(investment.id)}
+                              className="bg-red-600 hover:bg-red-700"
+                              data-testid={`confirm-delete-${investment.id}`}
+                            >
+                              Delete
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       ) : (
+        /* Card View */
         <div className="grid grid-cols-1 gap-6">
           {filteredInvestments.map((investment) => (
             <div key={investment.id} className="investment-card p-6" data-testid={`investment-card-${investment.id}`}>
@@ -251,7 +375,7 @@ const ViewInvestments = () => {
                     {investment.purchase_date && (
                       <div>
                         <p className="text-sm text-gray-500">Date of Purchase</p>
-                        <p className="font-semibold">{new Date(investment.purchase_date).toLocaleDateString()}</p>
+                        <p className="font-semibold">{formatDate(investment.purchase_date)}</p>
                       </div>
                     )}
                     {investment.interest_rate && (
@@ -263,13 +387,13 @@ const ViewInvestments = () => {
                     {investment.maturity_date && (
                       <div>
                         <p className="text-sm text-gray-500">Date of Maturity</p>
-                        <p className="font-semibold">{new Date(investment.maturity_date).toLocaleDateString()}</p>
+                        <p className="font-semibold">{formatDate(investment.maturity_date)}</p>
                       </div>
                     )}
-                    {investment.month_of_interest && (
+                    {investment.interest_date && (
                       <div>
-                        <p className="text-sm text-gray-500">Month of Interest</p>
-                        <p className="font-semibold">{investment.month_of_interest}</p>
+                        <p className="text-sm text-gray-500">Date of Interest</p>
+                        <p className="font-semibold">{formatDate(investment.interest_date)}</p>
                       </div>
                     )}
                     {investment.contact_number && (
