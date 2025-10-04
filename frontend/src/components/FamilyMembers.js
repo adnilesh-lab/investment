@@ -368,13 +368,27 @@ const FamilyMembers = () => {
           <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">Name of Investors</h1>
           <p className="text-lg text-gray-600">Manage your investors and their investment portfolios</p>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="flex items-center space-x-2" data-testid="add-member-btn">
-              <Plus className="w-5 h-5" />
-              <span>Add Investor</span>
-            </Button>
-          </DialogTrigger>
+        <div className="flex items-center space-x-3">
+          <Button
+            variant="outline"
+            onClick={() => {
+              fetchFamilyMembers();
+              fetchMemberStats();
+              toast.success('Refreshed investors list');
+            }}
+            className="flex items-center space-x-2"
+          >
+            <TrendingUp className="w-4 h-4" />
+            <span>Refresh</span>
+          </Button>
+          
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+              <Button className="flex items-center space-x-2" data-testid="add-member-btn">
+                <Plus className="w-5 h-5" />
+                <span>Add Investor</span>
+              </Button>
+            </DialogTrigger>
           <DialogContent className="sm:max-w-4xl">
             <DialogHeader>
               <DialogTitle>Add New Investor</DialogTitle>
