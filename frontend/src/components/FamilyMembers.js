@@ -591,7 +591,7 @@ const FamilyMembers = () => {
               <div key={member.id} className="investment-card p-6" data-testid={`member-card-${member.id}`}>
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center space-x-3">
-                    <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center overflow-hidden">
+                    <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center overflow-hidden">
                       {member.photo_url ? (
                         <img 
                           src={member.photo_url} 
