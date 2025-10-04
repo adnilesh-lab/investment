@@ -126,8 +126,17 @@ const AddInvestment = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
+    console.log('Form data on submit:', formData);
+    
     if (!formData.member_id || !formData.investment_name || !formData.issued_by || 
         !formData.investment_type || !formData.purchase_amount) {
+      console.log('Validation failed:', {
+        member_id: formData.member_id,
+        investment_name: formData.investment_name,
+        issued_by: formData.issued_by,
+        investment_type: formData.investment_type,
+        purchase_amount: formData.purchase_amount
+      });
       toast.error('Please fill in all required fields');
       return;
     }
@@ -141,11 +150,13 @@ const AddInvestment = () => {
         interest_rate: formData.interest_rate ? parseFloat(formData.interest_rate) : null,
       };
 
+      console.log('Submitting data:', submitData);
       await axios.post(`${API}/investments`, submitData);
       toast.success('Investment added successfully!');
       navigate('/investments');
     } catch (error) {
       console.error('Failed to add investment:', error);
+      console.log('Error details:', error.response?.data);
       toast.error('Failed to add investment. Please try again.');
     } finally {
       setLoading(false);
