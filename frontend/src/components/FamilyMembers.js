@@ -370,15 +370,8 @@ const FamilyMembers = () => {
           <Input
             id="phone_number"
             type="tel"
-            value={member.phone_number}
-            onChange={(e) => {
-              const value = e.target.value;
-              if (isEdit) {
-                setEditingMember(prev => ({ ...prev, phone_number: value }));
-              } else {
-                setNewMember(prev => ({ ...prev, phone_number: value }));
-              }
-            }}
+            value={member.phone_number || ''}
+            onChange={(e) => handleInputChange('phone_number', e.target.value, isEdit)}
             placeholder="+91 9876543210"
             className="form-input"
             data-testid="phone-input"
@@ -392,15 +385,8 @@ const FamilyMembers = () => {
           <Input
             id="email"
             type="email"
-            value={member.email}
-            onChange={(e) => {
-              const value = e.target.value;
-              if (isEdit) {
-                setEditingMember(prev => ({ ...prev, email: value }));
-              } else {
-                setNewMember(prev => ({ ...prev, email: value }));
-              }
-            }}
+            value={member.email || ''}
+            onChange={(e) => handleInputChange('email', e.target.value, isEdit)}
             placeholder="email@example.com"
             className="form-input"
             data-testid="email-input"
