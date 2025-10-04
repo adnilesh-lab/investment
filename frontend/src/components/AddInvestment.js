@@ -24,8 +24,10 @@ const AddInvestment = () => {
     purchase_amount: '',
     interest_rate: '',
     interest_date: '',
+    maturity_date: '',
+    month_of_interest: '',
     contact_number: '',
-    website: '',
+    other_details: '',
     additional_fields: {}
   });
 
