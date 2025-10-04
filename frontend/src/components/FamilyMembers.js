@@ -304,7 +304,7 @@ const FamilyMembers = () => {
           id="name"
           type="text"
           value={member.name || ''}
-          onChange={(e) => handleInputChange('name', e.target.value, isEdit)}
+          onChange={(e) => updateMember('name', e.target.value)}
           placeholder="Enter full name"
           className="form-input"
           required
