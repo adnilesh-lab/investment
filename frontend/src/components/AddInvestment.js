@@ -205,7 +205,10 @@ const AddInvestment = () => {
               <select
                 id="investment_type"
                 value={formData.investment_type}
-                onChange={(e) => handleInputChange('investment_type', e.target.value)}
+                onChange={(e) => {
+                  console.log('Investment type changed to:', e.target.value);
+                  handleInputChange('investment_type', e.target.value);
+                }}
                 className="form-input w-full p-3 border border-gray-300 rounded-lg"
                 required
                 data-testid="investment-type-select"
