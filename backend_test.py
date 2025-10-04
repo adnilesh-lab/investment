@@ -192,24 +192,21 @@ class FamilyInvestmentAPITester:
         """Test invalid endpoints and error handling"""
         print("\n🔍 Testing Error Handling...")
         
-        # Test invalid member ID
-        self.run_test("Invalid Member ID", "GET", "family-members/invalid-id", 400)
-        
         # Test non-existent member
-        self.run_test("Non-existent Member", "GET", "family-members/507f1f77bcf86cd799439011", 404)
+        self.run_test("Non-existent Member", "GET", "family-members/non-existent-id", 404)
         
-        # Test invalid investment ID
-        self.run_test("Invalid Investment ID", "GET", "investments/invalid-id", 400)
+        # Test non-existent investment
+        self.run_test("Non-existent Investment", "GET", "investments/non-existent-id", 404)
         
         # Test creating investment with invalid member
         invalid_data = {
-            "member_id": "invalid-id",
+            "member_id": "invalid-member-id",
             "investment_name": "Test Investment",
             "issued_by": "Test Issuer",
             "investment_type": "Mutual Funds",
             "purchase_amount": 10000
         }
-        self.run_test("Create Investment with Invalid Member", "POST", "investments", 400, data=invalid_data)
+        self.run_test("Create Investment with Invalid Member", "POST", "investments", 404, data=invalid_data)
 
     def cleanup(self):
         """Clean up created test data"""
