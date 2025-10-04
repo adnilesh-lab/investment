@@ -85,10 +85,7 @@ async def get_family_members():
 
 @api_router.get("/family-members/{member_id}", response_model=FamilyMember)
 async def get_family_member(member_id: str):
-    if not ObjectId.is_valid(member_id):
-        raise HTTPException(status_code=400, detail="Invalid member ID")
-    
-    member = await db.family_members.find_one({"_id": ObjectId(member_id)})
+    member = await db.family_members.find_one({"id": member_id})
     if not member:
         raise HTTPException(status_code=404, detail="Family member not found")
     
