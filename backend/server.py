@@ -193,14 +193,13 @@ async def get_dashboard_stats():
     # Get member names for the breakdown
     member_details = {}
     for item in member_breakdown:
-        if ObjectId.is_valid(item["_id"]):
-            member = await db.family_members.find_one({"_id": ObjectId(item["_id"])})
-            if member:
-                member_details[item["_id"]] = {
-                    "name": member["name"],
-                    "count": item["count"],
-                    "total_amount": item["total_amount"]
-                }
+        member = await db.family_members.find_one({"id": item["_id"]})
+        if member:
+            member_details[item["_id"]] = {
+                "name": member["name"],
+                "count": item["count"],
+                "total_amount": item["total_amount"]
+            }
     
     total_portfolio_value = sum(item["total_amount"] for item in type_breakdown)
     
