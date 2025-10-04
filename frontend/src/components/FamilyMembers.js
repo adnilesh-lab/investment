@@ -284,6 +284,14 @@ const FamilyMembers = () => {
     );
   }
 
+  const handleInputChange = (field, value, isEdit = false) => {
+    if (isEdit) {
+      setEditingMember(prev => ({ ...prev, [field]: value }));
+    } else {
+      setNewMember(prev => ({ ...prev, [field]: value }));
+    }
+  };
+
   const MemberForm = ({ member, onSubmit, isEdit = false }) => (
     <div className="space-y-6 max-h-96 overflow-y-auto">
       {/* Basic Information */}
@@ -294,15 +302,8 @@ const FamilyMembers = () => {
         <Input
           id="name"
           type="text"
-          value={member.name}
-          onChange={(e) => {
-            const value = e.target.value;
-            if (isEdit) {
-              setEditingMember(prev => ({ ...prev, name: value }));
-            } else {
-              setNewMember(prev => ({ ...prev, name: value }));
-            }
-          }}
+          value={member.name || ''}
+          onChange={(e) => handleInputChange('name', e.target.value, isEdit)}
           placeholder="Enter full name"
           className="form-input"
           required
