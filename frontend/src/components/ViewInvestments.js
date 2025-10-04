@@ -190,8 +190,8 @@ const ViewInvestments = () => {
               variant="outline"
               onClick={() => {
                 setSearchTerm('');
-                setSelectedMember('');
-                setSelectedType('');
+                setSelectedMember('all');
+                setSelectedType('all');
               }}
               className="w-full"
               data-testid="clear-filters-btn"
