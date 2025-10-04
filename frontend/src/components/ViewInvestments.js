@@ -16,8 +16,8 @@ const ViewInvestments = () => {
   const [familyMembers, setFamilyMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedMember, setSelectedMember] = useState('');
-  const [selectedType, setSelectedType] = useState('');
+  const [selectedMember, setSelectedMember] = useState('all');
+  const [selectedType, setSelectedType] = useState('all');
 
   const investmentTypes = [
     'Mutual Funds',
