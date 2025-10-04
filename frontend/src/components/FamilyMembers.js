@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Plus, Trash2, Users, TrendingUp } from 'lucide-react';
+import { Plus, Trash2, Users, TrendingUp, Edit, Camera, Phone, Mail, User, Calendar } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from './ui/alert-dialog';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 
@@ -17,9 +16,20 @@ const FamilyMembers = () => {
   const [memberStats, setMemberStats] = useState({});
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editingMember, setEditingMember] = useState(null);
   const [newMember, setNewMember] = useState({
     name: '',
-    relationship: ''
+    relationship: '',
+    birth_date: '',
+    age: '',
+    pan_number: '',
+    photo_url: '',
+    address: '',
+    phone_number: '',
+    email: '',
+    occupation: '',
+    additional_info: {}
   });
 
   const relationships = [
@@ -65,24 +75,87 @@ const FamilyMembers = () => {
     loadData();
   }, []);
 
+  const resetForm = () => {
+    setNewMember({
+      name: '',
+      relationship: '',
+      birth_date: '',
+      age: '',
+      pan_number: '',
+      photo_url: '',
+      address: '',
+      phone_number: '',
+      email: '',
+      occupation: '',
+      additional_info: {}
+    });
+  };
+
   const handleAddMember = async (e) => {
     e.preventDefault();
     
     if (!newMember.name || !newMember.relationship) {
-      toast.error('Please fill in all fields');
+      toast.error('Please fill in name and relationship');
       return;
     }
 
     try {
-      await axios.post(`${API}/family-members`, newMember);
+      const submitData = {
+        ...newMember,
+        age: newMember.age ? parseInt(newMember.age) : null,
+      };
+
+      await axios.post(`${API}/family-members`, submitData);
       toast.success('Family member added successfully!');
-      setNewMember({ name: '', relationship: '' });
+      resetForm();
       setIsDialogOpen(false);
       fetchFamilyMembers();
       fetchMemberStats();
     } catch (error) {
       console.error('Failed to add family member:', error);
       toast.error('Failed to add family member. Please try again.');
+    }
+  };
+
+  const handleEditMember = (member) => {
+    setEditingMember({
+      ...member,
+      age: member.age || '',
+      birth_date: member.birth_date || '',
+      pan_number: member.pan_number || '',
+      photo_url: member.photo_url || '',
+      address: member.address || '',
+      phone_number: member.phone_number || '',
+      email: member.email || '',
+      occupation: member.occupation || '',
+      additional_info: member.additional_info || {}
+    });
+    setIsEditDialogOpen(true);
+  };
+
+  const handleUpdateMember = async (e) => {
+    e.preventDefault();
+    
+    if (!editingMember.name || !editingMember.relationship) {
+      toast.error('Please fill in name and relationship');
+      return;
+    }
+
+    try {
+      const submitData = {
+        ...editingMember,
+        age: editingMember.age ? parseInt(editingMember.age) : null,
+      };
+
+      await axios.put(`${API}/family-members/${editingMember.id}`, submitData);
+      toast.success('Family member updated successfully!');
+      setIsEditDialogOpen(false);
+      setEditingMember(null);
+      fetchFamilyMembers();
+      fetchMemberStats();
+    } catch (error) {
+      console.error('Failed to update family member:', error);
+      toast.error('Failed to update family member. Please try again.');
     }
   };
 
@@ -111,6 +184,35 @@ const FamilyMembers = () => {
     return memberStats[memberId] || { count: 0, total_amount: 0 };
   };
 
+  const calculateAge = (birthDate) => {
+    if (!birthDate) return null;
+    const today = new Date();
+    const birth = new Date(birthDate);
+    let age = today.getFullYear() - birth.getFullYear();
+    const monthDiff = today.getMonth() - birth.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+      age--;
+    }
+    return age;
+  };
+
+  const handleBirthDateChange = (value, isEdit = false) => {
+    const age = calculateAge(value);
+    if (isEdit) {
+      setEditingMember(prev => ({
+        ...prev,
+        birth_date: value,
+        age: age || ''
+      }));
+    } else {
+      setNewMember(prev => ({
+        ...prev,
+        birth_date: value,
+        age: age || ''
+      }));
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-96">
@@ -122,81 +224,269 @@ const FamilyMembers = () => {
     );
   }
 
+  const MemberForm = ({ member, onSubmit, onChange, isEdit = false }) => (
+    <form onSubmit={onSubmit} className="space-y-6 max-h-96 overflow-y-auto">
+      {/* Basic Information */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <Label htmlFor="name" className="text-sm font-medium text-gray-700 mb-2 block">
+            Name *
+          </Label>
+          <Input
+            id="name"
+            type="text"
+            value={member.name}
+            onChange={(e) => onChange(isEdit ? 'editingMember' : 'newMember', 'name', e.target.value)}
+            placeholder="Enter full name"
+            className="form-input"
+            required
+            data-testid="member-name-input"
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="relationship" className="text-sm font-medium text-gray-700 mb-2 block">
+            Relationship *
+          </Label>
+          <select
+            id="relationship"
+            value={member.relationship}
+            onChange={(e) => onChange(isEdit ? 'editingMember' : 'newMember', 'relationship', e.target.value)}
+            className="w-full p-3 border border-gray-300 rounded-lg bg-white"
+            required
+            data-testid="relationship-select"
+          >
+            <option value="">Select relationship</option>
+            {relationships.map((relationship) => (
+              <option key={relationship} value={relationship}>
+                {relationship}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Personal Details */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <Label htmlFor="birth_date" className="text-sm font-medium text-gray-700 mb-2 block">
+            Birth Date
+          </Label>
+          <Input
+            id="birth_date"
+            type="date"
+            value={member.birth_date}
+            onChange={(e) => handleBirthDateChange(e.target.value, isEdit)}
+            className="form-input"
+            data-testid="birth-date-input"
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="age" className="text-sm font-medium text-gray-700 mb-2 block">
+            Age
+          </Label>
+          <Input
+            id="age"
+            type="number"
+            min="0"
+            max="120"
+            value={member.age}
+            onChange={(e) => onChange(isEdit ? 'editingMember' : 'newMember', 'age', e.target.value)}
+            placeholder="Age in years"
+            className="form-input"
+            data-testid="age-input"
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="pan_number" className="text-sm font-medium text-gray-700 mb-2 block">
+            PAN Number
+          </Label>
+          <Input
+            id="pan_number"
+            type="text"
+            value={member.pan_number}
+            onChange={(e) => onChange(isEdit ? 'editingMember' : 'newMember', 'pan_number', e.target.value.toUpperCase())}
+            placeholder="ABCDE1234F"
+            className="form-input"
+            maxLength="10"
+            data-testid="pan-input"
+          />
+        </div>
+      </div>
+
+      {/* Contact Information */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <Label htmlFor="phone_number" className="text-sm font-medium text-gray-700 mb-2 block">
+            Phone Number
+          </Label>
+          <Input
+            id="phone_number"
+            type="tel"
+            value={member.phone_number}
+            onChange={(e) => onChange(isEdit ? 'editingMember' : 'newMember', 'phone_number', e.target.value)}
+            placeholder="+91 9876543210"
+            className="form-input"
+            data-testid="phone-input"
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="email" className="text-sm font-medium text-gray-700 mb-2 block">
+            Email Address
+          </Label>
+          <Input
+            id="email"
+            type="email"
+            value={member.email}
+            onChange={(e) => onChange(isEdit ? 'editingMember' : 'newMember', 'email', e.target.value)}
+            placeholder="email@example.com"
+            className="form-input"
+            data-testid="email-input"
+          />
+        </div>
+      </div>
+
+      {/* Additional Information */}
+      <div className="grid grid-cols-1 gap-4">
+        <div>
+          <Label htmlFor="occupation" className="text-sm font-medium text-gray-700 mb-2 block">
+            Occupation
+          </Label>
+          <Input
+            id="occupation"
+            type="text"
+            value={member.occupation}
+            onChange={(e) => onChange(isEdit ? 'editingMember' : 'newMember', 'occupation', e.target.value)}
+            placeholder="e.g., Software Engineer, Doctor, Student"
+            className="form-input"
+            data-testid="occupation-input"
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="address" className="text-sm font-medium text-gray-700 mb-2 block">
+            Address
+          </Label>
+          <textarea
+            id="address"
+            value={member.address}
+            onChange={(e) => onChange(isEdit ? 'editingMember' : 'newMember', 'address', e.target.value)}
+            placeholder="Enter complete address"
+            className="w-full p-3 border border-gray-300 rounded-lg resize-none"
+            rows="3"
+            data-testid="address-input"
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="photo_url" className="text-sm font-medium text-gray-700 mb-2 block">
+            Photo URL
+          </Label>
+          <Input
+            id="photo_url"
+            type="url"
+            value={member.photo_url}
+            onChange={(e) => onChange(isEdit ? 'editingMember' : 'newMember', 'photo_url', e.target.value)}
+            placeholder="https://example.com/photo.jpg"
+            className="form-input"
+            data-testid="photo-url-input"
+          />
+        </div>
+      </div>
+    </form>
+  );
+
+  const handleMemberChange = (memberType, field, value) => {
+    if (memberType === 'newMember') {
+      setNewMember(prev => ({ ...prev, [field]: value }));
+    } else if (memberType === 'editingMember') {
+      setEditingMember(prev => ({ ...prev, [field]: value }));
+    }
+  };
+
   return (
     <div className="fade-in" data-testid="family-members-page">
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">Family Members</h1>
+          <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">Name of Investors</h1>
           <p className="text-lg text-gray-600">Manage your family members and their investment portfolios</p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
             <Button className="flex items-center space-x-2" data-testid="add-member-btn">
               <Plus className="w-5 h-5" />
-              <span>Add Member</span>
+              <span>Add Investor</span>
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-md">
+          <DialogContent className="sm:max-w-4xl">
             <DialogHeader>
-              <DialogTitle>Add Family Member</DialogTitle>
+              <DialogTitle>Add New Investor</DialogTitle>
               <DialogDescription>
                 Add a new family member to track their investments.
               </DialogDescription>
             </DialogHeader>
-            <form onSubmit={handleAddMember} className="space-y-4">
-              <div>
-                <Label htmlFor="member_name" className="text-sm font-medium text-gray-700 mb-2 block">
-                  Name
-                </Label>
-                <Input
-                  id="member_name"
-                  type="text"
-                  value={newMember.name}
-                  onChange={(e) => setNewMember(prev => ({ ...prev, name: e.target.value }))}
-                  placeholder="Enter member name"
-                  className="form-input"
-                  required
-                  data-testid="member-name-input"
-                />
-              </div>
-              <div>
-                <Label htmlFor="member_relationship" className="text-sm font-medium text-gray-700 mb-2 block">
-                  Relationship
-                </Label>
-                <Select 
-                  value={newMember.relationship} 
-                  onValueChange={(value) => setNewMember(prev => ({ ...prev, relationship: value }))}
-                  required
-                >
-                  <SelectTrigger className="form-input" data-testid="relationship-select">
-                    <SelectValue placeholder="Select relationship" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {relationships.map((relationship) => (
-                      <SelectItem key={relationship} value={relationship}>
-                        {relationship}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <DialogFooter>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setIsDialogOpen(false)}
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" data-testid="save-member-btn">
-                  Add Member
-                </Button>
-              </DialogFooter>
-            </form>
+            <MemberForm 
+              member={newMember} 
+              onSubmit={handleAddMember} 
+              onChange={handleMemberChange}
+            />
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  resetForm();
+                  setIsDialogOpen(false);
+                }}
+              >
+                Cancel
+              </Button>
+              <Button onClick={handleAddMember} data-testid="save-member-btn">
+                Add Investor
+              </Button>
+            </DialogFooter>
           </DialogContent>
         </Dialog>
       </div>
+
+      {/* Edit Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent className="sm:max-w-4xl">
+          <DialogHeader>
+            <DialogTitle>Edit Investor Details</DialogTitle>
+            <DialogDescription>
+              Update investor information and personal details.
+            </DialogDescription>
+          </DialogHeader>
+          {editingMember && (
+            <MemberForm 
+              member={editingMember} 
+              onSubmit={handleUpdateMember} 
+              onChange={handleMemberChange}
+              isEdit={true}
+            />
+          )}
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setIsEditDialogOpen(false);
+                setEditingMember(null);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button onClick={handleUpdateMember} data-testid="update-member-btn">
+              Update Investor
+            </Button>
+          </DialogFooter>
+        </Dialog>
+      </Dialog>
 
       {/* Family Members List */}
       {familyMembers.length === 0 ? (
@@ -204,7 +494,7 @@ const FamilyMembers = () => {
           <div className="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <Users className="w-12 h-12 text-blue-600" />
           </div>
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">No Family Members</h3>
+          <h3 className="text-xl font-semibold text-gray-900 mb-2">No Investors Added</h3>
           <p className="text-gray-600 mb-6">Add your family members to start tracking their individual investment portfolios.</p>
           <Button
             onClick={() => setIsDialogOpen(true)}
@@ -212,7 +502,7 @@ const FamilyMembers = () => {
             data-testid="empty-state-add-member"
           >
             <Plus className="w-5 h-5" />
-            <span>Add Your First Family Member</span>
+            <span>Add Your First Investor</span>
           </Button>
         </div>
       ) : (
@@ -223,66 +513,133 @@ const FamilyMembers = () => {
               <div key={member.id} className="investment-card p-6" data-testid={`member-card-${member.id}`}>
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center space-x-3">
-                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
-                      <Users className="w-6 h-6 text-white" />
+                    <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center overflow-hidden">
+                      {member.photo_url ? (
+                        <img 
+                          src={member.photo_url} 
+                          alt={member.name}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            e.target.style.display = 'none';
+                            e.target.nextSibling.style.display = 'flex';
+                          }}
+                        />
+                      ) : null}
+                      <div className={`w-full h-full flex items-center justify-center ${member.photo_url ? 'hidden' : ''}`}>
+                        <User className="w-8 h-8 text-white" />
+                      </div>
                     </div>
                     <div>
                       <h3 className="text-lg font-semibold text-gray-900">{member.name}</h3>
                       <p className="text-sm text-gray-600">{member.relationship}</p>
+                      {member.age && (
+                        <p className="text-xs text-gray-500 flex items-center mt-1">
+                          <Calendar className="w-3 h-3 mr-1" />
+                          {member.age} years old
+                        </p>
+                      )}
                     </div>
                   </div>
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                        data-testid={`delete-member-${member.id}`}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>Delete Family Member</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          Are you sure you want to delete {member.name}? This will also delete all their investments. This action cannot be undone.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction
-                          onClick={() => handleDeleteMember(member.id)}
-                          className="bg-red-600 hover:bg-red-700"
-                          data-testid={`confirm-delete-member-${member.id}`}
+                  <div className="flex space-x-1">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleEditMember(member)}
+                      className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                      data-testid={`edit-member-${member.id}`}
+                    >
+                      <Edit className="w-4 h-4" />
+                    </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                          data-testid={`delete-member-${member.id}`}
                         >
-                          Delete
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete Investor</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Are you sure you want to delete {member.name}? This will also delete all their investments. This action cannot be undone.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => handleDeleteMember(member.id)}
+                            className="bg-red-600 hover:bg-red-700"
+                            data-testid={`confirm-delete-member-${member.id}`}
+                          >
+                            Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
                 </div>
 
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Investments</span>
-                    <span className="flex items-center space-x-1 text-blue-600 font-semibold">
-                      <TrendingUp className="w-4 h-4" />
-                      <span>{stats.count}</span>
-                    </span>
-                  </div>
-                  
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Total Value</span>
-                    <span className="text-lg font-bold text-green-600">
-                      {formatCurrency(stats.total_amount)}
-                    </span>
-                  </div>
+                  {/* Contact Information */}
+                  {(member.phone_number || member.email) && (
+                    <div className="border-t pt-3">
+                      {member.phone_number && (
+                        <p className="text-sm text-gray-600 flex items-center">
+                          <Phone className="w-3 h-3 mr-2" />
+                          {member.phone_number}
+                        </p>
+                      )}
+                      {member.email && (
+                        <p className="text-sm text-gray-600 flex items-center mt-1">
+                          <Mail className="w-3 h-3 mr-2" />
+                          {member.email}
+                        </p>
+                      )}
+                    </div>
+                  )}
 
-                  <div className="pt-2 border-t">
-                    <p className="text-xs text-gray-500">
-                      Added on {new Date(member.created_date).toLocaleDateString('en-IN')}
-                    </p>
+                  {/* Additional Details */}
+                  {(member.pan_number || member.occupation) && (
+                    <div className="border-t pt-3 space-y-1">
+                      {member.pan_number && (
+                        <p className="text-sm text-gray-600">
+                          <span className="font-medium">PAN:</span> {member.pan_number}
+                        </p>
+                      )}
+                      {member.occupation && (
+                        <p className="text-sm text-gray-600">
+                          <span className="font-medium">Occupation:</span> {member.occupation}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Investment Stats */}
+                  <div className="border-t pt-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-gray-600">Investments</span>
+                      <span className="flex items-center space-x-1 text-blue-600 font-semibold">
+                        <TrendingUp className="w-4 h-4" />
+                        <span>{stats.count}</span>
+                      </span>
+                    </div>
+                    
+                    <div className="flex items-center justify-between mt-2">
+                      <span className="text-sm text-gray-600">Total Value</span>
+                      <span className="text-lg font-bold text-green-600">
+                        {formatCurrency(stats.total_amount)}
+                      </span>
+                    </div>
+
+                    <div className="pt-2">
+                      <p className="text-xs text-gray-500">
+                        Added on {new Date(member.created_date).toLocaleDateString('en-IN')}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -297,7 +654,7 @@ const FamilyMembers = () => {
           <h2 className="text-2xl font-semibold text-gray-900 mb-4">Family Portfolio Summary</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="text-center">
-              <p className="text-sm text-gray-600 mb-1">Total Members</p>
+              <p className="text-sm text-gray-600 mb-1">Total Investors</p>
               <p className="text-3xl font-bold text-blue-600">{familyMembers.length}</p>
             </div>
             <div className="text-center">
