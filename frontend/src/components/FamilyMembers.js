@@ -387,7 +387,7 @@ const FamilyMembers = () => {
             id="email"
             type="email"
             value={member.email || ''}
-            onChange={(e) => handleInputChange('email', e.target.value, isEdit)}
+            onChange={(e) => updateMember('email', e.target.value)}
             placeholder="email@example.com"
             className="form-input"
             data-testid="email-input"
