@@ -369,7 +369,7 @@ const AddInvestment = () => {
           {/* Additional Fields */}
           <div>
             <div className="flex items-center justify-between mb-4">
-              <Label className="text-sm font-medium text-gray-700">Additional Information</Label>
+              <Label className="text-sm font-medium text-gray-700">Custom Fields</Label>
               <Button
                 type="button"
                 variant="outline"
@@ -379,45 +379,47 @@ const AddInvestment = () => {
                 data-testid="add-additional-field-btn"
               >
                 <Plus className="w-4 h-4" />
-                <span>Add Field</span>
+                <span>Add Custom Field</span>
               </Button>
             </div>
 
             {Object.entries(formData.additional_fields).map(([key, value]) => (
-              <div key={key} className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                <Input
-                  type="text"
-                  placeholder="Field name (e.g., Folio Number)"
-                  value={key.replace('custom_field_', '')}
-                  onChange={(e) => {
-                    const newKey = `custom_field_${e.target.value}`;
-                    const newFields = { ...formData.additional_fields };
-                    delete newFields[key];
-                    newFields[newKey] = value;
-                    setFormData(prev => ({ ...prev, additional_fields: newFields }));
-                  }}
-                  className="form-input"
-                />
-                <div className="flex space-x-2">
+              <div key={key} className="bg-gray-50 rounded-lg p-4 mb-4 border">
+                <div className="flex items-center justify-between mb-2">
                   <Input
                     type="text"
-                    placeholder="Field value"
-                    value={value}
-                    onChange={(e) => handleAdditionalFieldChange(key, e.target.value)}
-                    className="form-input flex-1"
+                    value={key}
+                    onChange={(e) => updateFieldName(key, e.target.value)}
+                    onBlur={(e) => updateFieldName(key, e.target.value)}
+                    className="form-input font-medium max-w-xs"
+                    placeholder="Field name"
                   />
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={() => removeAdditionalField(key)}
-                    className="px-3"
+                    className="text-red-600 hover:text-red-700 hover:bg-red-50"
                   >
-                    ✕
+                    Remove
                   </Button>
                 </div>
+                <Input
+                  type="text"
+                  placeholder="Enter value"
+                  value={value}
+                  onChange={(e) => handleAdditionalFieldChange(key, e.target.value)}
+                  className="form-input"
+                />
               </div>
             ))}
+
+            {Object.keys(formData.additional_fields).length === 0 && (
+              <div className="text-center py-8 text-gray-500 border-2 border-dashed border-gray-300 rounded-lg">
+                <p className="mb-2">No custom fields added yet</p>
+                <p className="text-sm">Click "Add Custom Field" to add fields like Folio Number, Policy Number, etc.</p>
+              </div>
+            )}
           </div>
 
           {/* Submit Button */}
