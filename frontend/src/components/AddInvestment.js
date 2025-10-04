@@ -53,6 +53,7 @@ const AddInvestment = () => {
   const fetchFamilyMembers = async () => {
     try {
       const response = await axios.get(`${API}/family-members`);
+      console.log('Family members loaded:', response.data);
       setFamilyMembers(response.data);
     } catch (error) {
       console.error('Failed to fetch family members:', error);
