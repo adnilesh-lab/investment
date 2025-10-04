@@ -58,7 +58,7 @@ const Dashboard = () => {
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">Investment Dashboard</h1>
-        <p className="text-lg text-gray-600">Track and manage your family's investment portfolio</p>
+        <p className="text-lg text-gray-600">Track and manage your investors' portfolio</p>
       </div>
 
       {/* Stats Grid */}
@@ -66,7 +66,7 @@ const Dashboard = () => {
         <div className="stat-card p-6" data-testid="total-members-stat">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Family Members</p>
+              <p className="text-sm font-medium text-gray-600">Name of Investors</p>
               <p className="text-3xl font-bold text-gray-900">{stats.members_count}</p>
             </div>
             <div className="p-3 bg-blue-100 rounded-full">
@@ -148,8 +148,8 @@ const Dashboard = () => {
                 <Users className="w-5 h-5 text-white" />
               </div>
               <div>
-                <p className="font-semibold text-purple-900">Manage Family</p>
-                <p className="text-sm text-purple-700">Add family members</p>
+                <p className="font-semibold text-purple-900">Manage Investors</p>
+                <p className="text-sm text-purple-700">Add investors</p>
               </div>
             </div>
             <ArrowRight className="w-5 h-5 text-purple-600 group-hover:translate-x-1 transition-transform" />
@@ -175,10 +175,10 @@ const Dashboard = () => {
         </div>
       )}
 
-      {/* Family Member Breakdown */}
+      {/* Investor Portfolio Breakdown */}
       {Object.keys(stats.member_breakdown).length > 0 && (
         <div className="glass-card p-6">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-4">Family Member Portfolio</h2>
+          <h2 className="text-2xl font-semibold text-gray-900 mb-4">Investor Portfolio</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {Object.entries(stats.member_breakdown).map(([memberId, data]) => (
               <div key={memberId} className="investment-card p-4" data-testid={`member-portfolio-${memberId}`}>
@@ -200,7 +200,7 @@ const Dashboard = () => {
             <TrendingUp className="w-12 h-12 text-blue-600" />
           </div>
           <h3 className="text-xl font-semibold text-gray-900 mb-2">No Investments Yet</h3>
-          <p className="text-gray-600 mb-6">Start building your family's investment portfolio by adding your first investment.</p>
+          <p className="text-gray-600 mb-6">Start building your investment portfolio by adding your first investment.</p>
           <Link
             to="/add-investment"
             className="inline-flex items-center px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 transition-colors duration-200"

@@ -20,7 +20,7 @@ const FamilyMembers = () => {
   const [editingMember, setEditingMember] = useState(null);
   const [newMember, setNewMember] = useState({
     name: '',
-    relationship: '',
+    relationship: 'Self', // Default value, but hidden from user
     birth_date: '',
     age: '',
     pan_number: '',
@@ -29,20 +29,8 @@ const FamilyMembers = () => {
     phone_number: '',
     email: '',
     occupation: '',
-    additional_info: {}
+    custom_fields: {}
   });
-
-  const relationships = [
-    'Self',
-    'Spouse',
-    'Father',
-    'Mother',
-    'Son',
-    'Daughter',
-    'Brother',
-    'Sister',
-    'Other'
-  ];
 
   const fetchFamilyMembers = async () => {
     try {
@@ -50,7 +38,7 @@ const FamilyMembers = () => {
       setFamilyMembers(response.data);
     } catch (error) {
       console.error('Failed to fetch family members:', error);
-      toast.error('Failed to load family members');
+      toast.error('Failed to load investors');
     }
   };
 
@@ -78,7 +66,7 @@ const FamilyMembers = () => {
   const resetForm = () => {
     setNewMember({
       name: '',
-      relationship: '',
+      relationship: 'Self',
       birth_date: '',
       age: '',
       pan_number: '',
@@ -87,15 +75,15 @@ const FamilyMembers = () => {
       phone_number: '',
       email: '',
       occupation: '',
-      additional_info: {}
+      custom_fields: {}
     });
   };
 
   const handleAddMember = async (e) => {
     e.preventDefault();
     
-    if (!newMember.name || !newMember.relationship) {
-      toast.error('Please fill in name and relationship');
+    if (!newMember.name) {
+      toast.error('Please enter the investor name');
       return;
     }
 
@@ -103,17 +91,19 @@ const FamilyMembers = () => {
       const submitData = {
         ...newMember,
         age: newMember.age ? parseInt(newMember.age) : null,
+        additional_info: newMember.custom_fields
       };
 
+      console.log('Adding investor:', submitData);
       await axios.post(`${API}/family-members`, submitData);
-      toast.success('Family member added successfully!');
+      toast.success('Investor added successfully!');
       resetForm();
       setIsDialogOpen(false);
       fetchFamilyMembers();
       fetchMemberStats();
     } catch (error) {
-      console.error('Failed to add family member:', error);
-      toast.error('Failed to add family member. Please try again.');
+      console.error('Failed to add investor:', error);
+      toast.error('Failed to add investor. Please try again.');
     }
   };
 
@@ -128,7 +118,7 @@ const FamilyMembers = () => {
       phone_number: member.phone_number || '',
       email: member.email || '',
       occupation: member.occupation || '',
-      additional_info: member.additional_info || {}
+      custom_fields: member.additional_info || {}
     });
     setIsEditDialogOpen(true);
   };
@@ -136,8 +126,8 @@ const FamilyMembers = () => {
   const handleUpdateMember = async (e) => {
     e.preventDefault();
     
-    if (!editingMember.name || !editingMember.relationship) {
-      toast.error('Please fill in name and relationship');
+    if (!editingMember.name) {
+      toast.error('Please enter the investor name');
       return;
     }
 
@@ -145,29 +135,33 @@ const FamilyMembers = () => {
       const submitData = {
         ...editingMember,
         age: editingMember.age ? parseInt(editingMember.age) : null,
+        additional_info: editingMember.custom_fields
       };
 
+      console.log('Updating investor:', submitData);
       await axios.put(`${API}/family-members/${editingMember.id}`, submitData);
-      toast.success('Family member updated successfully!');
+      toast.success('Investor updated successfully!');
       setIsEditDialogOpen(false);
       setEditingMember(null);
       fetchFamilyMembers();
       fetchMemberStats();
     } catch (error) {
-      console.error('Failed to update family member:', error);
-      toast.error('Failed to update family member. Please try again.');
+      console.error('Failed to update investor:', error);
+      toast.error('Failed to update investor. Please try again.');
     }
   };
 
-  const handleDeleteMember = async (memberId) => {
+  const handleDeleteMember = async (memberId, memberName) => {
     try {
-      await axios.delete(`${API}/family-members/${memberId}`);
-      toast.success('Family member deleted successfully');
+      console.log('Deleting investor:', memberId);
+      const response = await axios.delete(`${API}/family-members/${memberId}`);
+      console.log('Delete response:', response);
+      toast.success(`${memberName} deleted successfully`);
       fetchFamilyMembers();
       fetchMemberStats();
     } catch (error) {
-      console.error('Failed to delete family member:', error);
-      toast.error('Failed to delete family member');
+      console.error('Failed to delete investor:', error);
+      toast.error('Failed to delete investor');
     }
   };
 
@@ -213,57 +207,107 @@ const FamilyMembers = () => {
     }
   };
 
+  const addCustomField = (isEdit = false) => {
+    const fieldName = prompt("Enter field name (e.g., 'Aadhar Number', 'Voter ID'):");
+    if (fieldName && fieldName.trim()) {
+      const key = fieldName.trim();
+      if (isEdit) {
+        setEditingMember(prev => ({
+          ...prev,
+          custom_fields: {
+            ...prev.custom_fields,
+            [key]: ''
+          }
+        }));
+      } else {
+        setNewMember(prev => ({
+          ...prev,
+          custom_fields: {
+            ...prev.custom_fields,
+            [key]: ''
+          }
+        }));
+      }
+    }
+  };
+
+  const removeCustomField = (key, isEdit = false) => {
+    if (window.confirm(`Remove field "${key}"?`)) {
+      if (isEdit) {
+        setEditingMember(prev => {
+          const { [key]: removed, ...rest } = prev.custom_fields;
+          return {
+            ...prev,
+            custom_fields: rest
+          };
+        });
+      } else {
+        setNewMember(prev => {
+          const { [key]: removed, ...rest } = prev.custom_fields;
+          return {
+            ...prev,
+            custom_fields: rest
+          };
+        });
+      }
+    }
+  };
+
+  const handleCustomFieldChange = (key, value, isEdit = false) => {
+    if (isEdit) {
+      setEditingMember(prev => ({
+        ...prev,
+        custom_fields: {
+          ...prev.custom_fields,
+          [key]: value
+        }
+      }));
+    } else {
+      setNewMember(prev => ({
+        ...prev,
+        custom_fields: {
+          ...prev.custom_fields,
+          [key]: value
+        }
+      }));
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-96">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading family members...</p>
+          <p className="mt-4 text-gray-600">Loading investors...</p>
         </div>
       </div>
     );
   }
 
-  const MemberForm = ({ member, onSubmit, onChange, isEdit = false }) => (
-    <form onSubmit={onSubmit} className="space-y-6 max-h-96 overflow-y-auto">
+  const MemberForm = ({ member, onSubmit, isEdit = false }) => (
+    <div className="space-y-6 max-h-96 overflow-y-auto">
       {/* Basic Information */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="name" className="text-sm font-medium text-gray-700 mb-2 block">
-            Name *
-          </Label>
-          <Input
-            id="name"
-            type="text"
-            value={member.name}
-            onChange={(e) => onChange(isEdit ? 'editingMember' : 'newMember', 'name', e.target.value)}
-            placeholder="Enter full name"
-            className="form-input"
-            required
-            data-testid="member-name-input"
-          />
-        </div>
-
-        <div>
-          <Label htmlFor="relationship" className="text-sm font-medium text-gray-700 mb-2 block">
-            Relationship *
-          </Label>
-          <select
-            id="relationship"
-            value={member.relationship}
-            onChange={(e) => onChange(isEdit ? 'editingMember' : 'newMember', 'relationship', e.target.value)}
-            className="w-full p-3 border border-gray-300 rounded-lg bg-white"
-            required
-            data-testid="relationship-select"
-          >
-            <option value="">Select relationship</option>
-            {relationships.map((relationship) => (
-              <option key={relationship} value={relationship}>
-                {relationship}
-              </option>
-            ))}
-          </select>
-        </div>
+      <div>
+        <Label htmlFor="name" className="text-sm font-medium text-gray-700 mb-2 block">
+          Name of Investor *
+        </Label>
+        <Input
+          id="name"
+          type="text"
+          value={member.name}
+          onChange={(e) => {
+            const value = e.target.value;
+            if (isEdit) {
+              setEditingMember(prev => ({ ...prev, name: value }));
+            } else {
+              setNewMember(prev => ({ ...prev, name: value }));
+            }
+          }}
+          placeholder="Enter full name"
+          className="form-input"
+          required
+          data-testid="member-name-input"
+        />
       </div>
 
       {/* Personal Details */}
@@ -292,7 +336,14 @@ const FamilyMembers = () => {
             min="0"
             max="120"
             value={member.age}
-            onChange={(e) => onChange(isEdit ? 'editingMember' : 'newMember', 'age', e.target.value)}
+            onChange={(e) => {
+              const value = e.target.value;
+              if (isEdit) {
+                setEditingMember(prev => ({ ...prev, age: value }));
+              } else {
+                setNewMember(prev => ({ ...prev, age: value }));
+              }
+            }}
             placeholder="Age in years"
             className="form-input"
             data-testid="age-input"
@@ -307,7 +358,14 @@ const FamilyMembers = () => {
             id="pan_number"
             type="text"
             value={member.pan_number}
-            onChange={(e) => onChange(isEdit ? 'editingMember' : 'newMember', 'pan_number', e.target.value.toUpperCase())}
+            onChange={(e) => {
+              const value = e.target.value.toUpperCase();
+              if (isEdit) {
+                setEditingMember(prev => ({ ...prev, pan_number: value }));
+              } else {
+                setNewMember(prev => ({ ...prev, pan_number: value }));
+              }
+            }}
             placeholder="ABCDE1234F"
             className="form-input"
             maxLength="10"
@@ -326,7 +384,14 @@ const FamilyMembers = () => {
             id="phone_number"
             type="tel"
             value={member.phone_number}
-            onChange={(e) => onChange(isEdit ? 'editingMember' : 'newMember', 'phone_number', e.target.value)}
+            onChange={(e) => {
+              const value = e.target.value;
+              if (isEdit) {
+                setEditingMember(prev => ({ ...prev, phone_number: value }));
+              } else {
+                setNewMember(prev => ({ ...prev, phone_number: value }));
+              }
+            }}
             placeholder="+91 9876543210"
             className="form-input"
             data-testid="phone-input"
@@ -341,7 +406,14 @@ const FamilyMembers = () => {
             id="email"
             type="email"
             value={member.email}
-            onChange={(e) => onChange(isEdit ? 'editingMember' : 'newMember', 'email', e.target.value)}
+            onChange={(e) => {
+              const value = e.target.value;
+              if (isEdit) {
+                setEditingMember(prev => ({ ...prev, email: value }));
+              } else {
+                setNewMember(prev => ({ ...prev, email: value }));
+              }
+            }}
             placeholder="email@example.com"
             className="form-input"
             data-testid="email-input"
@@ -359,7 +431,14 @@ const FamilyMembers = () => {
             id="occupation"
             type="text"
             value={member.occupation}
-            onChange={(e) => onChange(isEdit ? 'editingMember' : 'newMember', 'occupation', e.target.value)}
+            onChange={(e) => {
+              const value = e.target.value;
+              if (isEdit) {
+                setEditingMember(prev => ({ ...prev, occupation: value }));
+              } else {
+                setNewMember(prev => ({ ...prev, occupation: value }));
+              }
+            }}
             placeholder="e.g., Software Engineer, Doctor, Student"
             className="form-input"
             data-testid="occupation-input"
@@ -373,7 +452,14 @@ const FamilyMembers = () => {
           <textarea
             id="address"
             value={member.address}
-            onChange={(e) => onChange(isEdit ? 'editingMember' : 'newMember', 'address', e.target.value)}
+            onChange={(e) => {
+              const value = e.target.value;
+              if (isEdit) {
+                setEditingMember(prev => ({ ...prev, address: value }));
+              } else {
+                setNewMember(prev => ({ ...prev, address: value }));
+              }
+            }}
             placeholder="Enter complete address"
             className="w-full p-3 border border-gray-300 rounded-lg resize-none"
             rows="3"
@@ -389,23 +475,71 @@ const FamilyMembers = () => {
             id="photo_url"
             type="url"
             value={member.photo_url}
-            onChange={(e) => onChange(isEdit ? 'editingMember' : 'newMember', 'photo_url', e.target.value)}
+            onChange={(e) => {
+              const value = e.target.value;
+              if (isEdit) {
+                setEditingMember(prev => ({ ...prev, photo_url: value }));
+              } else {
+                setNewMember(prev => ({ ...prev, photo_url: value }));
+              }
+            }}
             placeholder="https://example.com/photo.jpg"
             className="form-input"
             data-testid="photo-url-input"
           />
         </div>
       </div>
-    </form>
-  );
 
-  const handleMemberChange = (memberType, field, value) => {
-    if (memberType === 'newMember') {
-      setNewMember(prev => ({ ...prev, [field]: value }));
-    } else if (memberType === 'editingMember') {
-      setEditingMember(prev => ({ ...prev, [field]: value }));
-    }
-  };
+      {/* Custom Fields */}
+      <div>
+        <div className="flex items-center justify-between mb-4">
+          <Label className="text-sm font-medium text-gray-700">Custom Fields</Label>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => addCustomField(isEdit)}
+            className="flex items-center space-x-2"
+            data-testid="add-custom-field-btn"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add Custom Field</span>
+          </Button>
+        </div>
+
+        {Object.entries(member.custom_fields || {}).map(([key, value]) => (
+          <div key={key} className="bg-gray-50 rounded-lg p-4 mb-4 border">
+            <div className="flex items-center justify-between mb-2">
+              <Label className="font-medium">{key}</Label>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => removeCustomField(key, isEdit)}
+                className="text-red-600 hover:text-red-700 hover:bg-red-50"
+              >
+                Remove
+              </Button>
+            </div>
+            <Input
+              type="text"
+              placeholder="Enter value"
+              value={value}
+              onChange={(e) => handleCustomFieldChange(key, e.target.value, isEdit)}
+              className="form-input"
+            />
+          </div>
+        ))}
+
+        {Object.keys(member.custom_fields || {}).length === 0 && (
+          <div className="text-center py-8 text-gray-500 border-2 border-dashed border-gray-300 rounded-lg">
+            <p className="mb-2">No custom fields added yet</p>
+            <p className="text-sm">Click "Add Custom Field" to add fields like Aadhar Number, Voter ID, etc.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <div className="fade-in" data-testid="family-members-page">
@@ -413,7 +547,7 @@ const FamilyMembers = () => {
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">Name of Investors</h1>
-          <p className="text-lg text-gray-600">Manage your family members and their investment portfolios</p>
+          <p className="text-lg text-gray-600">Manage your investors and their investment portfolios</p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
@@ -426,14 +560,10 @@ const FamilyMembers = () => {
             <DialogHeader>
               <DialogTitle>Add New Investor</DialogTitle>
               <DialogDescription>
-                Add a new family member to track their investments.
+                Add a new investor to track their investments.
               </DialogDescription>
             </DialogHeader>
-            <MemberForm 
-              member={newMember} 
-              onSubmit={handleAddMember} 
-              onChange={handleMemberChange}
-            />
+            <MemberForm member={newMember} onSubmit={handleAddMember} />
             <DialogFooter>
               <Button
                 type="button"
@@ -463,12 +593,7 @@ const FamilyMembers = () => {
             </DialogDescription>
           </DialogHeader>
           {editingMember && (
-            <MemberForm 
-              member={editingMember} 
-              onSubmit={handleUpdateMember} 
-              onChange={handleMemberChange}
-              isEdit={true}
-            />
+            <MemberForm member={editingMember} onSubmit={handleUpdateMember} isEdit={true} />
           )}
           <DialogFooter>
             <Button
@@ -488,14 +613,14 @@ const FamilyMembers = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Family Members List */}
+      {/* Investors List */}
       {familyMembers.length === 0 ? (
         <div className="glass-card p-12 text-center">
           <div className="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <Users className="w-12 h-12 text-blue-600" />
           </div>
           <h3 className="text-xl font-semibold text-gray-900 mb-2">No Investors Added</h3>
-          <p className="text-gray-600 mb-6">Add your family members to start tracking their individual investment portfolios.</p>
+          <p className="text-gray-600 mb-6">Add your investors to start tracking their individual investment portfolios.</p>
           <Button
             onClick={() => setIsDialogOpen(true)}
             className="flex items-center space-x-2"
@@ -531,7 +656,6 @@ const FamilyMembers = () => {
                     </div>
                     <div>
                       <h3 className="text-lg font-semibold text-gray-900">{member.name}</h3>
-                      <p className="text-sm text-gray-600">{member.relationship}</p>
                       {member.age && (
                         <p className="text-xs text-gray-500 flex items-center mt-1">
                           <Calendar className="w-3 h-3 mr-1" />
@@ -571,7 +695,7 @@ const FamilyMembers = () => {
                         <AlertDialogFooter>
                           <AlertDialogCancel>Cancel</AlertDialogCancel>
                           <AlertDialogAction
-                            onClick={() => handleDeleteMember(member.id)}
+                            onClick={() => handleDeleteMember(member.id, member.name)}
                             className="bg-red-600 hover:bg-red-700"
                             data-testid={`confirm-delete-member-${member.id}`}
                           >
@@ -618,6 +742,20 @@ const FamilyMembers = () => {
                     </div>
                   )}
 
+                  {/* Custom Fields */}
+                  {Object.keys(member.additional_info || {}).length > 0 && (
+                    <div className="border-t pt-3">
+                      <p className="text-sm font-medium text-gray-700 mb-2">Additional Information:</p>
+                      <div className="space-y-1">
+                        {Object.entries(member.additional_info).map(([key, value]) => (
+                          <p key={key} className="text-sm text-gray-600">
+                            <span className="font-medium">{key}:</span> {value}
+                          </p>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Investment Stats */}
                   <div className="border-t pt-3">
                     <div className="flex items-center justify-between">
@@ -651,7 +789,7 @@ const FamilyMembers = () => {
       {/* Summary Stats */}
       {familyMembers.length > 0 && (
         <div className="glass-card p-6 mt-8">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-4">Family Portfolio Summary</h2>
+          <h2 className="text-2xl font-semibold text-gray-900 mb-4">Portfolio Summary</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="text-center">
               <p className="text-sm text-gray-600 mb-1">Total Investors</p>
