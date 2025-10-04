@@ -22,14 +22,19 @@ const AddInvestment = () => {
     issued_by: '',
     investment_type: '',
     purchase_amount: '',
+    purchase_date: '',
     interest_rate: '',
-    interest_date: '',
     maturity_date: '',
     month_of_interest: '',
     contact_number: '',
     other_details: '',
     additional_fields: {}
   });
+
+  const months = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
 
   const investmentTypes = [
     'Mutual Funds',
