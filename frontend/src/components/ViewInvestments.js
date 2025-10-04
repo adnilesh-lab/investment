@@ -292,11 +292,11 @@ const ViewInvestments = () => {
                   {/* Additional Fields */}
                   {Object.keys(investment.additional_fields || {}).length > 0 && (
                     <div className="border-t pt-4">
-                      <p className="text-sm font-medium text-gray-700 mb-2">Additional Information:</p>
+                      <p className="text-sm font-medium text-gray-700 mb-2">Custom Fields:</p>
                       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                         {Object.entries(investment.additional_fields).map(([key, value]) => (
                           <div key={key}>
-                            <p className="text-sm text-gray-500">{key.replace('custom_field_', '').replace('_', ' ')}</p>
+                            <p className="text-sm text-gray-500">{key}</p>
                             <p className="font-semibold text-sm">{value}</p>
                           </div>
                         ))}
