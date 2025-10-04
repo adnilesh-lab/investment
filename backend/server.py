@@ -93,14 +93,11 @@ async def get_family_member(member_id: str):
 
 @api_router.delete("/family-members/{member_id}")
 async def delete_family_member(member_id: str):
-    if not ObjectId.is_valid(member_id):
-        raise HTTPException(status_code=400, detail="Invalid member ID")
-    
     # Delete member's investments first
     await db.investments.delete_many({"member_id": member_id})
     
     # Delete the member
-    result = await db.family_members.delete_one({"_id": ObjectId(member_id)})
+    result = await db.family_members.delete_one({"id": member_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Family member not found")
     
