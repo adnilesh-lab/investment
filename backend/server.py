@@ -49,7 +49,7 @@ class FamilyMember(BaseModel):
     created_date: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
     class Config:
-        allow_population_by_field_name = True
+        populate_by_name = True
         arbitrary_types_allowed = True
         json_encoders = {ObjectId: str}
 
@@ -72,7 +72,7 @@ class Investment(BaseModel):
     created_date: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
     class Config:
-        allow_population_by_field_name = True
+        populate_by_name = True
         arbitrary_types_allowed = True
         json_encoders = {ObjectId: str}
 
