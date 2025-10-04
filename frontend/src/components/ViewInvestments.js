@@ -158,7 +158,7 @@ const ViewInvestments = () => {
                 <SelectValue placeholder="All members" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All members</SelectItem>
+                <SelectItem value="all">All members</SelectItem>
                 {familyMembers.map((member) => (
                   <SelectItem key={member.id} value={member.id}>
                     {member.name} ({member.relationship})
