@@ -64,8 +64,8 @@ class InvestmentCreate(BaseModel):
     issued_by: str
     investment_type: str
     purchase_amount: float
+    purchase_date: Optional[str] = None
     interest_rate: Optional[float] = None
-    interest_date: Optional[str] = None
     maturity_date: Optional[str] = None
     month_of_interest: Optional[str] = None
     contact_number: Optional[str] = None
