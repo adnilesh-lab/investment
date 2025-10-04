@@ -113,6 +113,20 @@ async def get_family_member(member_id: str):
     
     return FamilyMember(**member)
 
+@api_router.put("/family-members/{member_id}", response_model=FamilyMember)
+async def update_family_member(member_id: str, member: FamilyMemberCreate):
+    member_dict = member.dict()
+    result = await db.family_members.update_one(
+        {"id": member_id},
+        {"$set": member_dict}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Family member not found")
+    
+    updated_member = await db.family_members.find_one({"id": member_id})
+    return FamilyMember(**updated_member)
+
 @api_router.delete("/family-members/{member_id}")
 async def delete_family_member(member_id: str):
     # Delete member's investments first
