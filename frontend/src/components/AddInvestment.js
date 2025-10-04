@@ -124,21 +124,31 @@ const AddInvestment = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    console.log('Form data on submit:', formData);
+    console.log('🚀 SUBMIT TRIGGERED');
+    console.log('📝 Form data on submit:', formData);
     
-    if (!formData.member_id || !formData.investment_name || !formData.issued_by || 
-        !formData.investment_type || !formData.purchase_amount) {
-      console.log('Validation failed:', {
-        member_id: formData.member_id,
-        investment_name: formData.investment_name,
-        issued_by: formData.issued_by,
-        investment_type: formData.investment_type,
-        purchase_amount: formData.purchase_amount
-      });
-      toast.error('Please fill in all required fields');
+    // Check each required field individually
+    const requiredFields = {
+      member_id: formData.member_id,
+      investment_name: formData.investment_name,
+      issued_by: formData.issued_by,
+      investment_type: formData.investment_type,
+      purchase_amount: formData.purchase_amount
+    };
+    
+    console.log('🔍 Required fields check:', requiredFields);
+    
+    const missingFields = Object.entries(requiredFields)
+      .filter(([key, value]) => !value)
+      .map(([key]) => key);
+    
+    if (missingFields.length > 0) {
+      console.log('❌ Validation failed - missing fields:', missingFields);
+      toast.error(`Please fill in: ${missingFields.join(', ')}`);
       return;
     }
 
+    console.log('✅ Validation passed');
     setLoading(true);
     
     try {
@@ -148,16 +158,19 @@ const AddInvestment = () => {
         interest_rate: formData.interest_rate ? parseFloat(formData.interest_rate) : null,
       };
 
-      console.log('Submitting data:', submitData);
-      await axios.post(`${API}/investments`, submitData);
+      console.log('📤 Submitting data to API:', submitData);
+      const response = await axios.post(`${API}/investments`, submitData);
+      console.log('✅ API Response:', response.data);
       toast.success('Investment added successfully!');
       navigate('/investments');
     } catch (error) {
-      console.error('Failed to add investment:', error);
-      console.log('Error details:', error.response?.data);
-      toast.error('Failed to add investment. Please try again.');
+      console.error('❌ API Error:', error);
+      console.log('📄 Error response:', error.response?.data);
+      console.log('🔢 Error status:', error.response?.status);
+      toast.error(`Failed to add investment: ${error.response?.data?.detail || error.message}`);
     } finally {
       setLoading(false);
+      console.log('🏁 Submit process completed');
     }
   };
 
