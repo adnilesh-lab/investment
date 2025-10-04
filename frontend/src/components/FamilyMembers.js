@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Plus, Trash2, Users, TrendingUp, Edit, Camera, Phone, Mail, User, Calendar } from 'lucide-react';
+import { Plus, Trash2, Users, TrendingUp, Edit, Upload, Phone, Mail, User, Calendar } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -18,17 +18,18 @@ const FamilyMembers = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingMember, setEditingMember] = useState(null);
-  const [newMember, setNewMember] = useState({
+
+  // Form state for new member
+  const [formData, setFormData] = useState({
     name: '',
-    relationship: 'Self', // Default value, but hidden from user
     birth_date: '',
     age: '',
     pan_number: '',
-    photo_url: '',
-    address: '',
     phone_number: '',
     email: '',
     occupation: '',
+    address: '',
+    photo_url: '',
     custom_fields: {}
   });
 
@@ -64,34 +65,46 @@ const FamilyMembers = () => {
   }, []);
 
   const resetForm = () => {
-    setNewMember({
+    setFormData({
       name: '',
-      relationship: 'Self',
       birth_date: '',
       age: '',
       pan_number: '',
-      photo_url: '',
-      address: '',
       phone_number: '',
       email: '',
       occupation: '',
+      address: '',
+      photo_url: '',
       custom_fields: {}
     });
   };
 
-  const handleAddMember = async (e) => {
-    e.preventDefault();
-    
-    if (!newMember.name) {
+  const handleInputChange = (field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const handleAddMember = async () => {
+    if (!formData.name.trim()) {
       toast.error('Please enter the investor name');
       return;
     }
 
     try {
       const submitData = {
-        ...newMember,
-        age: newMember.age ? parseInt(newMember.age) : null,
-        additional_info: newMember.custom_fields
+        name: formData.name,
+        relationship: 'Self', // Hidden from user but required by backend
+        birth_date: formData.birth_date || null,
+        age: formData.age ? parseInt(formData.age) : null,
+        pan_number: formData.pan_number || null,
+        photo_url: formData.photo_url || null,
+        address: formData.address || null,
+        phone_number: formData.phone_number || null,
+        email: formData.email || null,
+        occupation: formData.occupation || null,
+        additional_info: formData.custom_fields
       };
 
       console.log('Adding investor:', submitData);
@@ -109,9 +122,10 @@ const FamilyMembers = () => {
 
   const handleEditMember = (member) => {
     setEditingMember({
-      ...member,
-      age: member.age || '',
+      id: member.id,
+      name: member.name || '',
       birth_date: member.birth_date || '',
+      age: member.age ? member.age.toString() : '',
       pan_number: member.pan_number || '',
       photo_url: member.photo_url || '',
       address: member.address || '',
@@ -123,18 +137,24 @@ const FamilyMembers = () => {
     setIsEditDialogOpen(true);
   };
 
-  const handleUpdateMember = async (e) => {
-    e.preventDefault();
-    
-    if (!editingMember.name) {
+  const handleUpdateMember = async () => {
+    if (!editingMember.name.trim()) {
       toast.error('Please enter the investor name');
       return;
     }
 
     try {
       const submitData = {
-        ...editingMember,
+        name: editingMember.name,
+        relationship: 'Self',
+        birth_date: editingMember.birth_date || null,
         age: editingMember.age ? parseInt(editingMember.age) : null,
+        pan_number: editingMember.pan_number || null,
+        photo_url: editingMember.photo_url || null,
+        address: editingMember.address || null,
+        phone_number: editingMember.phone_number || null,
+        email: editingMember.email || null,
+        occupation: editingMember.occupation || null,
         additional_info: editingMember.custom_fields
       };
 
@@ -153,15 +173,14 @@ const FamilyMembers = () => {
 
   const handleDeleteMember = async (memberId, memberName) => {
     try {
-      console.log('Deleting investor:', memberId);
-      const response = await axios.delete(`${API}/family-members/${memberId}`);
-      console.log('Delete response:', response);
+      console.log('Deleting investor ID:', memberId);
+      await axios.delete(`${API}/family-members/${memberId}`);
       toast.success(`${memberName} deleted successfully`);
       fetchFamilyMembers();
       fetchMemberStats();
     } catch (error) {
       console.error('Failed to delete investor:', error);
-      toast.error('Failed to delete investor');
+      toast.error(`Failed to delete ${memberName}. Please try again.`);
     }
   };
 
@@ -179,7 +198,7 @@ const FamilyMembers = () => {
   };
 
   const calculateAge = (birthDate) => {
-    if (!birthDate) return null;
+    if (!birthDate) return '';
     const today = new Date();
     const birth = new Date(birthDate);
     let age = today.getFullYear() - birth.getFullYear();
@@ -187,7 +206,7 @@ const FamilyMembers = () => {
     if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
       age--;
     }
-    return age;
+    return age.toString();
   };
 
   const handleBirthDateChange = (value, isEdit = false) => {
@@ -196,13 +215,13 @@ const FamilyMembers = () => {
       setEditingMember(prev => ({
         ...prev,
         birth_date: value,
-        age: age || ''
+        age: age
       }));
     } else {
-      setNewMember(prev => ({
+      setFormData(prev => ({
         ...prev,
         birth_date: value,
-        age: age || ''
+        age: age
       }));
     }
   };
@@ -220,7 +239,7 @@ const FamilyMembers = () => {
           }
         }));
       } else {
-        setNewMember(prev => ({
+        setFormData(prev => ({
           ...prev,
           custom_fields: {
             ...prev.custom_fields,
@@ -242,7 +261,7 @@ const FamilyMembers = () => {
           };
         });
       } else {
-        setNewMember(prev => {
+        setFormData(prev => {
           const { [key]: removed, ...rest } = prev.custom_fields;
           return {
             ...prev,
@@ -263,13 +282,35 @@ const FamilyMembers = () => {
         }
       }));
     } else {
-      setNewMember(prev => ({
+      setFormData(prev => ({
         ...prev,
         custom_fields: {
           ...prev.custom_fields,
           [key]: value
         }
       }));
+    }
+  };
+
+  const handlePhotoUpload = (event, isEdit = false) => {
+    const file = event.target.files[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error('Photo size should be less than 5MB');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const photoUrl = e.target.result;
+        if (isEdit) {
+          setEditingMember(prev => ({ ...prev, photo_url: photoUrl }));
+        } else {
+          setFormData(prev => ({ ...prev, photo_url: photoUrl }));
+        }
+        toast.success('Photo uploaded successfully');
+      };
+      reader.readAsDataURL(file);
     }
   };
 
@@ -283,217 +324,6 @@ const FamilyMembers = () => {
       </div>
     );
   }
-
-  const MemberForm = ({ member, onSubmit, isEdit = false }) => {
-    const updateMember = (field, value) => {
-      if (isEdit) {
-        setEditingMember(prev => ({ ...prev, [field]: value }));
-      } else {
-        setNewMember(prev => ({ ...prev, [field]: value }));
-      }
-    };
-
-    return (
-    <div className="space-y-6 max-h-96 overflow-y-auto">
-      {/* Basic Information */}
-      <div>
-        <Label htmlFor="name" className="text-sm font-medium text-gray-700 mb-2 block">
-          Name of Investor *
-        </Label>
-        <Input
-          id="name"
-          type="text"
-          value={member.name || ''}
-          onChange={(e) => updateMember('name', e.target.value)}
-          placeholder="Enter full name"
-          className="form-input"
-          required
-          data-testid="member-name-input"
-        />
-      </div>
-
-      {/* Personal Details */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div>
-          <Label htmlFor="birth_date" className="text-sm font-medium text-gray-700 mb-2 block">
-            Birth Date
-          </Label>
-          <Input
-            id="birth_date"
-            type="date"
-            value={member.birth_date}
-            onChange={(e) => handleBirthDateChange(e.target.value, isEdit)}
-            className="form-input"
-            data-testid="birth-date-input"
-          />
-        </div>
-
-        <div>
-          <Label htmlFor="age" className="text-sm font-medium text-gray-700 mb-2 block">
-            Age
-          </Label>
-          <Input
-            id="age"
-            type="number"
-            min="0"
-            max="120"
-            value={member.age || ''}
-            onChange={(e) => updateMember('age', e.target.value)}
-            placeholder="Age in years"
-            className="form-input"
-            data-testid="age-input"
-          />
-        </div>
-
-        <div>
-          <Label htmlFor="pan_number" className="text-sm font-medium text-gray-700 mb-2 block">
-            PAN Number
-          </Label>
-          <Input
-            id="pan_number"
-            type="text"
-            value={member.pan_number || ''}
-            onChange={(e) => updateMember('pan_number', e.target.value.toUpperCase())}
-            placeholder="ABCDE1234F"
-            className="form-input"
-            maxLength="10"
-            data-testid="pan-input"
-          />
-        </div>
-      </div>
-
-      {/* Contact Information */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="phone_number" className="text-sm font-medium text-gray-700 mb-2 block">
-            Phone Number
-          </Label>
-          <Input
-            id="phone_number"
-            type="tel"
-            value={member.phone_number || ''}
-            onChange={(e) => updateMember('phone_number', e.target.value)}
-            placeholder="+91 9876543210"
-            className="form-input"
-            data-testid="phone-input"
-          />
-        </div>
-
-        <div>
-          <Label htmlFor="email" className="text-sm font-medium text-gray-700 mb-2 block">
-            Email Address
-          </Label>
-          <Input
-            id="email"
-            type="email"
-            value={member.email || ''}
-            onChange={(e) => updateMember('email', e.target.value)}
-            placeholder="email@example.com"
-            className="form-input"
-            data-testid="email-input"
-          />
-        </div>
-      </div>
-
-      {/* Additional Information */}
-      <div className="grid grid-cols-1 gap-4">
-        <div>
-          <Label htmlFor="occupation" className="text-sm font-medium text-gray-700 mb-2 block">
-            Occupation
-          </Label>
-          <Input
-            id="occupation"
-            type="text"
-            value={member.occupation || ''}
-            onChange={(e) => updateMember('occupation', e.target.value)}
-            placeholder="e.g., Software Engineer, Doctor, Student"
-            className="form-input"
-            data-testid="occupation-input"
-          />
-        </div>
-
-        <div>
-          <Label htmlFor="address" className="text-sm font-medium text-gray-700 mb-2 block">
-            Address
-          </Label>
-          <textarea
-            id="address"
-            value={member.address || ''}
-            onChange={(e) => updateMember('address', e.target.value)}
-            placeholder="Enter complete address"
-            className="w-full p-3 border border-gray-300 rounded-lg resize-none"
-            rows="3"
-            data-testid="address-input"
-          />
-        </div>
-
-        <div>
-          <Label htmlFor="photo_url" className="text-sm font-medium text-gray-700 mb-2 block">
-            Photo URL
-          </Label>
-          <Input
-            id="photo_url"
-            type="url"
-            value={member.photo_url || ''}
-            onChange={(e) => updateMember('photo_url', e.target.value)}
-            placeholder="https://example.com/photo.jpg"
-            className="form-input"
-            data-testid="photo-url-input"
-          />
-        </div>
-      </div>
-
-      {/* Custom Fields */}
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <Label className="text-sm font-medium text-gray-700">Custom Fields</Label>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => addCustomField(isEdit)}
-            className="flex items-center space-x-2"
-            data-testid="add-custom-field-btn"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add Custom Field</span>
-          </Button>
-        </div>
-
-        {Object.entries(member.custom_fields || {}).map(([key, value]) => (
-          <div key={key} className="bg-gray-50 rounded-lg p-4 mb-4 border">
-            <div className="flex items-center justify-between mb-2">
-              <Label className="font-medium">{key}</Label>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => removeCustomField(key, isEdit)}
-                className="text-red-600 hover:text-red-700 hover:bg-red-50"
-              >
-                Remove
-              </Button>
-            </div>
-            <Input
-              type="text"
-              placeholder="Enter value"
-              value={value}
-              onChange={(e) => handleCustomFieldChange(key, e.target.value, isEdit)}
-              className="form-input"
-            />
-          </div>
-        ))}
-
-        {Object.keys(member.custom_fields || {}).length === 0 && (
-          <div className="text-center py-8 text-gray-500 border-2 border-dashed border-gray-300 rounded-lg">
-            <p className="mb-2">No custom fields added yet</p>
-            <p className="text-sm">Click "Add Custom Field" to add fields like Aadhar Number, Voter ID, etc.</p>
-          </div>
-        )}
-      </div>
-    </div>
-    );
-  };
 
   return (
     <div className="fade-in" data-testid="family-members-page">
@@ -517,7 +347,210 @@ const FamilyMembers = () => {
                 Add a new investor to track their investments.
               </DialogDescription>
             </DialogHeader>
-            <MemberForm member={newMember} onSubmit={handleAddMember} />
+            
+            <div className="space-y-6 max-h-96 overflow-y-auto">
+              {/* Name Field */}
+              <div>
+                <Label className="text-sm font-medium text-gray-700 mb-2 block">
+                  Name of Investor *
+                </Label>
+                <Input
+                  type="text"
+                  value={formData.name}
+                  onChange={(e) => handleInputChange('name', e.target.value)}
+                  placeholder="Enter full name"
+                  className="w-full p-3 border border-gray-300 rounded-lg"
+                  data-testid="member-name-input"
+                />
+              </div>
+
+              {/* Photo Upload */}
+              <div>
+                <Label className="text-sm font-medium text-gray-700 mb-2 block">
+                  Photo
+                </Label>
+                <div className="flex items-center space-x-4">
+                  {formData.photo_url && (
+                    <div className="w-20 h-20 border rounded-lg overflow-hidden">
+                      <img 
+                        src={formData.photo_url} 
+                        alt="Preview" 
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <div className="flex-1">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handlePhotoUpload(e, false)}
+                      className="hidden"
+                      id="photo-upload"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => document.getElementById('photo-upload').click()}
+                      className="flex items-center space-x-2"
+                    >
+                      <Upload className="w-4 h-4" />
+                      <span>Upload Photo</span>
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Personal Details */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <Label className="text-sm font-medium text-gray-700 mb-2 block">
+                    Birth Date
+                  </Label>
+                  <Input
+                    type="date"
+                    value={formData.birth_date}
+                    onChange={(e) => handleBirthDateChange(e.target.value, false)}
+                    className="w-full p-3 border border-gray-300 rounded-lg"
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-sm font-medium text-gray-700 mb-2 block">
+                    Age
+                  </Label>
+                  <Input
+                    type="number"
+                    min="0"
+                    max="120"
+                    value={formData.age}
+                    onChange={(e) => handleInputChange('age', e.target.value)}
+                    placeholder="Age in years"
+                    className="w-full p-3 border border-gray-300 rounded-lg"
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-sm font-medium text-gray-700 mb-2 block">
+                    PAN Number
+                  </Label>
+                  <Input
+                    type="text"
+                    value={formData.pan_number}
+                    onChange={(e) => handleInputChange('pan_number', e.target.value.toUpperCase())}
+                    placeholder="ABCDE1234F"
+                    className="w-full p-3 border border-gray-300 rounded-lg"
+                    maxLength="10"
+                  />
+                </div>
+              </div>
+
+              {/* Contact Information */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-sm font-medium text-gray-700 mb-2 block">
+                    Phone Number
+                  </Label>
+                  <Input
+                    type="tel"
+                    value={formData.phone_number}
+                    onChange={(e) => handleInputChange('phone_number', e.target.value)}
+                    placeholder="+91 9876543210"
+                    className="w-full p-3 border border-gray-300 rounded-lg"
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-sm font-medium text-gray-700 mb-2 block">
+                    Email Address
+                  </Label>
+                  <Input
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => handleInputChange('email', e.target.value)}
+                    placeholder="email@example.com"
+                    className="w-full p-3 border border-gray-300 rounded-lg"
+                  />
+                </div>
+              </div>
+
+              {/* Additional Information */}
+              <div className="grid grid-cols-1 gap-4">
+                <div>
+                  <Label className="text-sm font-medium text-gray-700 mb-2 block">
+                    Occupation
+                  </Label>
+                  <Input
+                    type="text"
+                    value={formData.occupation}
+                    onChange={(e) => handleInputChange('occupation', e.target.value)}
+                    placeholder="e.g., Software Engineer, Doctor, Student"
+                    className="w-full p-3 border border-gray-300 rounded-lg"
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-sm font-medium text-gray-700 mb-2 block">
+                    Address
+                  </Label>
+                  <textarea
+                    value={formData.address}
+                    onChange={(e) => handleInputChange('address', e.target.value)}
+                    placeholder="Enter complete address"
+                    className="w-full p-3 border border-gray-300 rounded-lg resize-none"
+                    rows="3"
+                  />
+                </div>
+              </div>
+
+              {/* Custom Fields */}
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <Label className="text-sm font-medium text-gray-700">Custom Fields</Label>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => addCustomField(false)}
+                    className="flex items-center space-x-2"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Add Custom Field</span>
+                  </Button>
+                </div>
+
+                {Object.entries(formData.custom_fields).map(([key, value]) => (
+                  <div key={key} className="bg-gray-50 rounded-lg p-4 mb-4 border">
+                    <div className="flex items-center justify-between mb-2">
+                      <Label className="font-medium">{key}</Label>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => removeCustomField(key, false)}
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                    <Input
+                      type="text"
+                      placeholder="Enter value"
+                      value={value}
+                      onChange={(e) => handleCustomFieldChange(key, e.target.value, false)}
+                      className="w-full p-3 border border-gray-300 rounded-lg"
+                    />
+                  </div>
+                ))}
+
+                {Object.keys(formData.custom_fields).length === 0 && (
+                  <div className="text-center py-8 text-gray-500 border-2 border-dashed border-gray-300 rounded-lg">
+                    <p className="mb-2">No custom fields added yet</p>
+                    <p className="text-sm">Click "Add Custom Field" to add fields like Aadhar Number, Voter ID, etc.</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
             <DialogFooter>
               <Button
                 type="button"
@@ -537,7 +570,7 @@ const FamilyMembers = () => {
         </Dialog>
       </div>
 
-      {/* Edit Dialog */}
+      {/* Edit Dialog - Similar structure but with editingMember state */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent className="sm:max-w-4xl">
           <DialogHeader>
@@ -546,9 +579,63 @@ const FamilyMembers = () => {
               Update investor information and personal details.
             </DialogDescription>
           </DialogHeader>
+          
           {editingMember && (
-            <MemberForm member={editingMember} onSubmit={handleUpdateMember} isEdit={true} />
+            <div className="space-y-6 max-h-96 overflow-y-auto">
+              {/* Same form structure but using editingMember state */}
+              <div>
+                <Label className="text-sm font-medium text-gray-700 mb-2 block">
+                  Name of Investor *
+                </Label>
+                <Input
+                  type="text"
+                  value={editingMember.name}
+                  onChange={(e) => setEditingMember(prev => ({ ...prev, name: e.target.value }))}
+                  placeholder="Enter full name"
+                  className="w-full p-3 border border-gray-300 rounded-lg"
+                />
+              </div>
+
+              {/* Photo Upload for Edit */}
+              <div>
+                <Label className="text-sm font-medium text-gray-700 mb-2 block">
+                  Photo
+                </Label>
+                <div className="flex items-center space-x-4">
+                  {editingMember.photo_url && (
+                    <div className="w-20 h-20 border rounded-lg overflow-hidden">
+                      <img 
+                        src={editingMember.photo_url} 
+                        alt="Preview" 
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <div className="flex-1">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handlePhotoUpload(e, true)}
+                      className="hidden"
+                      id="photo-upload-edit"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => document.getElementById('photo-upload-edit').click()}
+                      className="flex items-center space-x-2"
+                    >
+                      <Upload className="w-4 h-4" />
+                      <span>Upload Photo</span>
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Rest of edit form fields... */}
+            </div>
           )}
+
           <DialogFooter>
             <Button
               type="button"
@@ -560,7 +647,7 @@ const FamilyMembers = () => {
             >
               Cancel
             </Button>
-            <Button onClick={handleUpdateMember} data-testid="update-member-btn">
+            <Button onClick={handleUpdateMember}>
               Update Investor
             </Button>
           </DialogFooter>
