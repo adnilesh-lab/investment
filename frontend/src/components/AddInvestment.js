@@ -287,16 +287,16 @@ const AddInvestment = () => {
           {/* Date and Interest Details */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
-              <Label htmlFor="interest_date" className="text-sm font-medium text-gray-700 mb-2 block">
-                Interest Date
+              <Label htmlFor="purchase_date" className="text-sm font-medium text-gray-700 mb-2 block">
+                Date of Purchase
               </Label>
               <Input
-                id="interest_date"
+                id="purchase_date"
                 type="date"
-                value={formData.interest_date}
-                onChange={(e) => handleInputChange('interest_date', e.target.value)}
+                value={formData.purchase_date}
+                onChange={(e) => handleInputChange('purchase_date', e.target.value)}
                 className="form-input"
-                data-testid="interest-date-input"
+                data-testid="purchase-date-input"
               />
             </div>
 
@@ -318,15 +318,18 @@ const AddInvestment = () => {
               <Label htmlFor="month_of_interest" className="text-sm font-medium text-gray-700 mb-2 block">
                 Month of Interest
               </Label>
-              <Input
-                id="month_of_interest"
-                type="text"
-                value={formData.month_of_interest}
-                onChange={(e) => handleInputChange('month_of_interest', e.target.value)}
-                placeholder="e.g., Jan, Feb, Quarterly"
-                className="form-input"
-                data-testid="month-of-interest-input"
-              />
+              <Select onValueChange={(value) => handleInputChange('month_of_interest', value)}>
+                <SelectTrigger className="form-input" data-testid="month-of-interest-select">
+                  <SelectValue placeholder="Select month" />
+                </SelectTrigger>
+                <SelectContent>
+                  {months.map((month) => (
+                    <SelectItem key={month} value={month}>
+                      {month}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
