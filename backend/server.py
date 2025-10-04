@@ -48,8 +48,10 @@ class Investment(BaseModel):
     purchase_amount: float
     interest_rate: Optional[float] = None
     interest_date: Optional[str] = None
+    maturity_date: Optional[str] = None
+    month_of_interest: Optional[str] = None
     contact_number: Optional[str] = None
-    website: Optional[str] = None
+    other_details: Optional[str] = None
     additional_fields: Optional[Dict[str, Any]] = {}
     created_date: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
