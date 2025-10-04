@@ -107,17 +107,15 @@ async def delete_family_member(member_id: str):
 @api_router.post("/investments", response_model=Investment)
 async def create_investment(investment: InvestmentCreate):
     # Verify member exists
-    if not ObjectId.is_valid(investment.member_id):
-        raise HTTPException(status_code=400, detail="Invalid member ID")
-    
-    member = await db.family_members.find_one({"_id": ObjectId(investment.member_id)})
+    member = await db.family_members.find_one({"id": investment.member_id})
     if not member:
         raise HTTPException(status_code=404, detail="Family member not found")
     
     investment_dict = investment.dict()
+    investment_dict["id"] = str(uuid.uuid4())
     investment_dict["created_date"] = datetime.now(timezone.utc)
-    result = await db.investments.insert_one(investment_dict)
-    created_investment = await db.investments.find_one({"_id": result.inserted_id})
+    await db.investments.insert_one(investment_dict)
+    created_investment = await db.investments.find_one({"id": investment_dict["id"]})
     return Investment(**created_investment)
 
 @api_router.get("/investments", response_model=List[Investment])
