@@ -323,17 +323,17 @@ const AddInvestment = () => {
             </div>
 
             <div>
-              <Label htmlFor="website" className="text-sm font-medium text-gray-700 mb-2 block">
-                Website
+              <Label htmlFor="other_details" className="text-sm font-medium text-gray-700 mb-2 block">
+                Other Details
               </Label>
               <Input
-                id="website"
-                type="url"
-                value={formData.website}
-                onChange={(e) => handleInputChange('website', e.target.value)}
-                placeholder="https://www.hdfcfund.com"
+                id="other_details"
+                type="text"
+                value={formData.other_details}
+                onChange={(e) => handleInputChange('other_details', e.target.value)}
+                placeholder="Any additional information, notes, or details"
                 className="form-input"
-                data-testid="website-input"
+                data-testid="other-details-input"
               />
             </div>
           </div>
